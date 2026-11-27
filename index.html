@@ -144,6 +144,14 @@
         /* Filters */
         .filters-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
         .search-input { flex: 1; min-width: 200px; }
+        
+        /* Auth Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .modal-content { width: 100%; max-width: 400px; padding: 2rem; position: relative; }
+        .close-modal { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem; }
+        .auth-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); }
+        .auth-tab { background: none; border: none; color: var(--text-muted); padding: 0.5rem 1rem; cursor: pointer; font-weight: 600; }
+        .auth-tab.active { color: var(--accent-primary); border-bottom: 2px solid var(--accent-primary); }
     </style>
 </head>
 <body>
@@ -153,7 +161,7 @@
 <!-- LOCK SCREEN -->
 <div id="lock-screen" class="lock-screen hidden">
     <div class="glass lock-box fade-in">
-        <h2 style="margin-bottom: 1rem;">Доступ ограничен</h2>
+        <h2 style="margin-bottom: 1rem;">🔒 Доступ ограничен</h2>
         <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Для доступа к приватному контенту необходимо войти и подтвердить email.</p>
         <button id="btn-unlock-login" class="btn btn-primary" style="width: 100%;">Войти / Подтвердить</button>
     </div>
@@ -181,15 +189,39 @@
 <!-- LIGHTBOX -->
 <div id="lightbox"><img src="" alt="Preview"></div>
 
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay">
+    <div class="glass modal-content fade-in">
+        <button class="close-modal" onclick="document.getElementById('auth-modal').style.display='none'">&times;</button>
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="Auth.switchTab('login')">Вход</button>
+            <button class="auth-tab" onclick="Auth.switchTab('signup')">Регистрация</button>
+        </div>
+        <form id="auth-form">
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="auth-email" required placeholder="name@example.com">
+            </div>
+            <div class="input-group">
+                <label>Пароль</label>
+                <input type="password" id="auth-password" required placeholder="••••••••">
+            </div>
+            <button type="submit" id="btn-auth-submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                <div class="spinner"></div><span>Продолжить</span>
+            </button>
+        </form>
+    </div>
+</div>
+
 <script>
 /**
- * NEXUS CORE ENGINE v2.0
- * Autonomous, Secure, Zero-Dependency
+ * NEXUS CORE ENGINE v2.1
+ * Fixed Auth Flow, Zero-CDN, AAA Design
  */
 
-// ⚙️ CONFIGURATION (ЗАПОЛНИ СВОИМИ ДАННЫМИ)
+// ⚙️ CONFIGURATION
 const SUPABASE_URL = 'https://rwevuhqttxxorrplpuaj.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je';
+const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je'; // ВАЖНО: Используй ANON ключ!
 
 // --- STATE MANAGEMENT ---
 const state = {
@@ -197,6 +229,7 @@ const state = {
     profile: null,
     session: null,
     currentTab: 'home',
+    authMode: 'login', // 'login' or 'signup'
     loaders: [],
     posts: []
 };
@@ -258,14 +291,14 @@ const Api = {
         const res = await fetch(`${SUPABASE_URL}${path}`, {
             method: 'POST', headers: Api.headers(), body: JSON.stringify(body)
         });
-        if (!res.ok) throw new Error(`API Error: ${res.status}`);
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || err.error_description || `API Error: ${res.status}`);
+        }
         return res.json();
     },
 
     uploadFile: async (bucket, path, file) => {
-        const formData = new FormData();
-        formData.append('', file); // Supabase storage expects empty key for binary
-        
         const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
             method: 'POST',
             headers: { 'Authorization': Api.headers().Authorization },
@@ -280,7 +313,7 @@ const Api = {
     }
 };
 
-// --- AUTHENTICATION LOGIC ---
+// --- AUTHENTICATION LOGIC (FIXED) ---
 const Auth = {
     init: async () => {
         // 1. Handle URL Hash Errors (Black Screen Fix)
@@ -294,45 +327,118 @@ const Auth = {
             return;
         }
 
-        // 2. Check Session
+        // 2. Check Session from Hash (Magic Link / Email Confirmation)
         try {
-            const { access_token, refresh_token, ...userMeta } = (() => {
-                // Simple parsing of hash for MVP. In prod use supabase-js auth.getSession()
-                const h = window.location.hash.substring(1);
-                if(!h) return {};
+            const h = window.location.hash.substring(1);
+            if (h && h.includes('access_token=')) {
                 const p = new URLSearchParams(h);
-                return Object.fromEntries(p.entries());
-            })();
-
-            if (access_token) {
-                state.session = { access_token, refresh_token };
-                state.user = userMeta; // Basic meta from hash
+                const access_token = p.get('access_token');
+                const refresh_token = p.get('refresh_token');
                 
-                // Fetch full profile
-                const profiles = await Api.get(`/rest/v1/profiles?select=*&id=eq.${state.user.id}`);
-                state.profile = profiles[0] || null;
-                
-                // Clear hash safely
-                history.replaceState(null, '', window.location.pathname);
-                
+                if (access_token) {
+                    state.session = { access_token, refresh_token };
+                    
+                    // Fetch User Data
+                    const userData = await Api.get('/auth/v1/user');
+                    state.user = userData;
+                    
+                    // Fetch Profile
+                    const profiles = await Api.get(`/rest/v1/profiles?select=*&id=eq.${state.user.id}`);
+                    state.profile = profiles[0] || null;
+                    
+                    // Clear hash safely
+                    history.replaceState(null, '', window.location.pathname);
+                    
+                    Auth.updateUI();
+                    Toast.show('Успешный вход!', 'success');
+                    return;
+                }
+            }
+            
+            // Try restore from localStorage (optional persistence)
+            const savedSession = localStorage.getItem('nexus_session');
+            if (savedSession) {
+                const parsed = JSON.parse(savedSession);
+                state.session = parsed.session;
+                state.user = parsed.user;
+                state.profile = parsed.profile;
                 Auth.updateUI();
-                Toast.show('Успешный вход!', 'success');
             } else {
-                // Try to restore from localStorage if implemented, otherwise guest
                 Auth.updateUI();
             }
         } catch (e) {
             console.error('Auth Init Error', e);
+            localStorage.removeItem('nexus_session');
             Auth.updateUI();
         }
     },
 
-    login: async () => {
-        // Redirect to Supabase Auth UI or Magic Link endpoint
-        // For this single-file demo, we assume a magic link flow or external redirect
-        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
-        window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=email&redirect_to=${encodeURIComponent(redirectUrl)}&scopes=email`;
-        // NOTE: Replace above with your actual Supabase Auth endpoint logic
+    switchTab: (mode) => {
+        state.authMode = mode;
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.textContent.toLowerCase().includes(mode === 'login' ? 'вход' : 'рег')));
+        document.getElementById('btn-auth-submit').querySelector('span').textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+    },
+
+    submit: async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-auth-submit');
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+
+        if (!email || !password) { Toast.show('Заполните все поля', 'error'); return; }
+
+        btn.classList.add('loading'); btn.disabled = true;
+
+        try {
+            let responseData;
+            
+            if (state.authMode === 'login') {
+                // FIXED: Direct POST to token endpoint
+                responseData = await Api.post('/auth/v1/token?grant_type=password', { email, password });
+            } else {
+                // FIXED: Direct POST to signup endpoint
+                responseData = await Api.post('/auth/v1/signup', { email, password });
+                Toast.show('Регистрация успешна! Проверьте почту для подтверждения.', 'success');
+                // For signup, we might not get full session immediately depending on config
+                if (responseData.user && !responseData.session) {
+                    btn.classList.remove('loading'); btn.disabled = false;
+                    return; 
+                }
+            }
+
+            // Process successful auth response
+            if (responseData.session) {
+                state.session = responseData.session;
+                state.user = responseData.user;
+                
+                // Create/Fetch Profile
+                let profiles = await Api.get(`/rest/v1/profiles?select=*&id=eq.${state.user.id}`);
+                if (profiles.length === 0) {
+                    // Auto-create profile if missing
+                    await Api.post('/rest/v1/profiles', { 
+                        id: state.user.id, 
+                        username: state.user.email.split('@')[0], 
+                        role: 'user' 
+                    });
+                    profiles = [{ id: state.user.id, username: state.user.email.split('@')[0], role: 'user' }];
+                }
+                state.profile = profiles[0];
+
+                // Persist session
+                localStorage.setItem('nexus_session', JSON.stringify({
+                    session: state.session, user: state.user, profile: state.profile
+                }));
+
+                document.getElementById('auth-modal').style.display = 'none';
+                Auth.updateUI();
+                Toast.show(state.authMode === 'login' ? 'С возвращением!' : 'Добро пожаловать!', 'success');
+            }
+
+        } catch (err) {
+            Toast.show(err.message, 'error');
+        } finally {
+            btn.classList.remove('loading'); btn.disabled = false;
+        }
     },
 
     logout: () => {
@@ -368,7 +474,7 @@ const Auth = {
             authBtn.onclick = Auth.logout;
         } else {
             authBtn.textContent = 'Войти';
-            authBtn.onclick = Auth.login;
+            authBtn.onclick = () => document.getElementById('auth-modal').style.display = 'flex';
         }
 
         // Refresh current view if needed
@@ -419,7 +525,6 @@ const Renderer = {
         container.innerHTML = `<div class="glass card loader-hero"><div class="spinner" style="display:block; width:40px; height:40px;"></div><p>Загрузка информации...</p></div>`;
         
         try {
-            // Fetch latest loader
             const loaders = await Api.get('/rest/v1/loaders?select=*&order=created_at.desc&limit=1');
             state.loaders = loaders;
             
@@ -458,7 +563,6 @@ const Renderer = {
                     const btn = e.currentTarget;
                     btn.classList.add('loading'); btn.disabled = true;
                     try {
-                        // Construct public URL or signed URL based on your bucket policy
                         const url = `${SUPABASE_URL}/storage/v1/object/public/loaders/${latest.file_path}`;
                         window.open(url, '_blank');
                         Toast.show('Загрузка началась', 'success');
@@ -516,7 +620,6 @@ const Renderer = {
                     </div>
                 `).join('');
 
-                // Attach lightbox listeners
                 document.querySelectorAll('.lightbox-trigger').forEach(el => {
                     el.onclick = () => {
                         const lb = document.getElementById('lightbox');
@@ -528,7 +631,6 @@ const Renderer = {
 
             renderPosts(posts);
 
-            // Search & Filter Logic
             document.getElementById('forum-search').addEventListener('input', (e) => {
                 const term = e.target.value.toLowerCase();
                 renderPosts(posts.filter(p => p.title.toLowerCase().includes(term) || p.content.toLowerCase().includes(term)));
@@ -536,7 +638,6 @@ const Renderer = {
 
             document.getElementById('filter-all').onclick = () => renderPosts(posts);
             document.getElementById('filter-cfg').onclick = () => renderPosts(posts.filter(p => p.cfg_url));
-
             document.getElementById('btn-new-post').onclick = () => Forum.createPostModal();
 
         } catch (err) {
@@ -612,7 +713,6 @@ const Renderer = {
             </div>
         `;
 
-        // File Input UX
         const zone = document.getElementById('adm-file-zone');
         const input = document.getElementById('adm-file');
         const info = document.getElementById('adm-file-info');
@@ -689,7 +789,6 @@ const Forum = {
         `;
         document.body.appendChild(modal);
 
-        // Bind inputs
         const bindFile = (zoneId, inputId, infoId) => {
             const z = document.getElementById(zoneId);
             const i = document.getElementById(inputId);
@@ -743,38 +842,33 @@ const Forum = {
     like: async (postId, btn) => {
         if (!state.user) { Toast.show('Войдите, чтобы лайкнуть', 'error'); return; }
         try {
-            // Optimistic update
             const current = parseInt(btn.innerText.split(' ')[1]);
             btn.innerHTML = `❤ ${current + 1}`;
-            
             await Api.post('/rest/v1/likes', { post_id: postId, user_id: state.user.id });
             Toast.show('Лайк поставлен', 'success');
         } catch (err) {
             Toast.show('Не удалось поставить лайк', 'error');
-            Renderer.renderCurrentTab(); // Revert on fail
+            Renderer.renderCurrentTab();
         }
     }
 };
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', async () => {
-    // Global Lightbox Close
     document.getElementById('lightbox').onclick = () => {
         document.getElementById('lightbox').style.display = 'none';
     };
 
-    // Navigation Delegation
     document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
         btn.onclick = () => Router.go(btn.dataset.tab);
     });
 
-    // Unlock Button
-    document.getElementById('btn-unlock-login').onclick = Auth.login;
+    document.getElementById('btn-unlock-login').onclick = () => document.getElementById('auth-modal').style.display = 'flex';
+    
+    document.getElementById('auth-form').onsubmit = Auth.submit;
 
-    // Start Engine
     await Auth.init();
 });
-
 </script>
 </body>
 </html>
