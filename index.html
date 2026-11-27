@@ -10,8 +10,8 @@
             --bg-base: #060911;
             --bg-panel: rgba(20, 25, 40, 0.6);
             --glass-border: rgba(255, 255, 255, 0.08);
-            --accent-primary: #10b981; /* Emerald */
-            --accent-secondary: #8b5cf6; /* Electric Violet */
+            --accent-primary: #10b981;
+            --accent-secondary: #8b5cf6;
             --text-main: #f3f4f6;
             --text-muted: #9ca3af;
             --danger: #ef4444;
@@ -32,36 +32,26 @@
             position: relative;
         }
 
-        /* Ambient Glow Background */
         body::before {
-            content: '';
-            position: fixed;
-            top: -20%; left: -10%; width: 60vw; height: 60vw;
+            content: ''; position: fixed; top: -20%; left: -10%; width: 60vw; height: 60vw;
             background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
             z-index: -1; pointer-events: none;
         }
         body::after {
-            content: '';
-            position: fixed;
-            bottom: -20%; right: -10%; width: 50vw; height: 50vw;
+            content: ''; position: fixed; bottom: -20%; right: -10%; width: 50vw; height: 50vw;
             background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
             z-index: -1; pointer-events: none;
         }
 
-        /* --- UTILITIES & GLASSMORPHISM --- */
         .glass {
-            background: var(--bg-panel);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--radius-lg);
+            background: var(--bg-panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
         }
 
         .hidden { display: none !important; }
         .fade-in { animation: fadeIn 0.4s ease forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* --- LAYOUT --- */
         .app-container { max-width: 1200px; margin: 0 auto; padding: 2rem; display: flex; flex-direction: column; gap: 2rem; }
         
         header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border); }
@@ -77,7 +67,6 @@
 
         main { min-height: 60vh; }
 
-        /* --- COMPONENTS --- */
         .btn {
             padding: 0.8rem 1.5rem; border-radius: var(--radius-md); border: none; 
             font-weight: 600; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
@@ -93,7 +82,6 @@
         }
         input:focus, textarea:focus { border-color: var(--accent-secondary); box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2); }
 
-        /* File Upload Styling */
         .file-drop-zone {
             border: 2px dashed var(--glass-border); border-radius: var(--radius-md); padding: 2rem;
             text-align: center; cursor: pointer; transition: var(--transition); color: var(--text-muted);
@@ -101,7 +89,6 @@
         .file-drop-zone:hover { border-color: var(--accent-primary); color: var(--text-main); background: rgba(16, 185, 129, 0.05); }
         .file-info { margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent-primary); word-break: break-all; }
 
-        /* Cards & Grids */
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
         .card { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; transition: var(--transition); }
         .card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); }
@@ -109,16 +96,13 @@
         .card-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; }
         .tag { padding: 0.2rem 0.6rem; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 0.7rem; }
 
-        /* Loader Section */
         .loader-hero { text-align: center; padding: 4rem 2rem; }
         .loader-version { font-size: 3rem; font-weight: 900; margin: 1rem 0; background: linear-gradient(to bottom, #fff, #aaa); -webkit-background-clip: text; color: transparent; }
         .loader-status { color: var(--accent-primary); font-weight: 600; margin-bottom: 2rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
         
-        /* Lock Screen */
         .lock-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 100; background: rgba(6, 9, 17, 0.8); backdrop-filter: blur(20px); }
         .lock-box { max-width: 400px; padding: 2rem; text-align: center; }
 
-        /* Toast System */
         #toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.8rem; }
         .toast {
             padding: 1rem 1.5rem; border-radius: var(--radius-md); color: #fff; font-weight: 500;
@@ -131,21 +115,17 @@
         @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         @keyframes fadeOut { to { opacity: 0; transform: translateX(20px); } }
 
-        /* Lightbox */
         #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
         #lightbox img { max-width: 90vw; max-height: 90vh; border-radius: var(--radius-md); box-shadow: 0 0 50px rgba(0,0,0,0.8); }
 
-        /* Spinner */
         .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
         .btn.loading .spinner { display: block; }
         .btn.loading span { display: none; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Filters */
         .filters-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
         .search-input { flex: 1; min-width: 200px; }
         
-        /* Auth Modal */
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
         .modal-content { width: 100%; max-width: 400px; padding: 2rem; position: relative; }
         .close-modal { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem; }
@@ -181,9 +161,7 @@
         </nav>
     </header>
 
-    <main id="content-area">
-        <!-- Dynamic Content Injected Here -->
-    </main>
+    <main id="content-area"></main>
 </div>
 
 <!-- LIGHTBOX -->
@@ -215,26 +193,17 @@
 
 <script>
 /**
- * NEXUS CORE ENGINE v2.1
- * Fixed Auth Flow, Zero-CDN, AAA Design
+ * NEXUS CORE ENGINE v2.2
+ * Fixed Auth State Sync & Button Reset Logic
  */
 
-// ⚙️ CONFIGURATION
 const SUPABASE_URL = 'https://rwevuhqttxxorrplpuaj.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je'; // ВАЖНО: Используй ANON ключ!
+const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je';
 
-// --- STATE MANAGEMENT ---
 const state = {
-    user: null,
-    profile: null,
-    session: null,
-    currentTab: 'home',
-    authMode: 'login', // 'login' or 'signup'
-    loaders: [],
-    posts: []
+    user: null, profile: null, session: null, currentTab: 'home', authMode: 'login'
 };
 
-// --- SECURITY & UTILS ---
 const Utils = {
     escapeHtml: (unsafe) => {
         if (!unsafe) return '';
@@ -247,25 +216,17 @@ const Utils = {
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
     },
-    sanitizeUrl: (url) => {
-        try { return new URL(url).href; } catch { return '#'; }
-    }
+    sanitizeUrl: (url) => { try { return new URL(url).href; } catch { return '#'; } }
 };
 
-// --- TOAST SYSTEM ---
 const Toast = {
     show: (message, type = 'info') => {
         const container = document.getElementById('toast-container');
         const el = document.createElement('div');
         el.className = `toast ${type}`;
-        
-        let icon = 'ℹ️';
-        if (type === 'success') icon = '✅';
-        if (type === 'error') icon = '❌';
-        
+        let icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
         el.innerHTML = `<span>${icon}</span> <span>${Utils.escapeHtml(message)}</span>`;
         container.appendChild(el);
-        
         setTimeout(() => {
             el.style.animation = 'fadeOut 0.3s ease forwards';
             setTimeout(() => el.remove(), 300);
@@ -273,20 +234,17 @@ const Toast = {
     }
 };
 
-// --- API LAYER ---
 const Api = {
     headers: () => ({
         'apikey': SUPABASE_KEY,
         'Authorization': state.session ? `Bearer ${state.session.access_token}` : '',
         'Content-Type': 'application/json'
     }),
-    
     get: async (path) => {
         const res = await fetch(`${SUPABASE_URL}${path}`, { headers: Api.headers() });
         if (!res.ok) throw new Error(`API Error: ${res.status}`);
         return res.json();
     },
-    
     post: async (path, body) => {
         const res = await fetch(`${SUPABASE_URL}${path}`, {
             method: 'POST', headers: Api.headers(), body: JSON.stringify(body)
@@ -297,37 +255,26 @@ const Api = {
         }
         return res.json();
     },
-
     uploadFile: async (bucket, path, file) => {
         const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
-            method: 'POST',
-            headers: { 'Authorization': Api.headers().Authorization },
-            body: file
+            method: 'POST', headers: { 'Authorization': Api.headers().Authorization }, body: file
         });
-        
-        if (!res.ok) {
-            const err = await res.json();
-            throw new Error(err.message || 'Upload failed');
-        }
+        if (!res.ok) { const err = await res.json(); throw new Error(err.message || 'Upload failed'); }
         return res.json();
     }
 };
 
-// --- AUTHENTICATION LOGIC (FIXED) ---
+// --- FIXED AUTHENTICATION LOGIC ---
 const Auth = {
     init: async () => {
-        // 1. Handle URL Hash Errors (Black Screen Fix)
         const hash = window.location.hash;
         if (hash.includes('error=')) {
             const params = new URLSearchParams(hash.substring(1));
-            const errorDesc = params.get('error_description') || 'Ошибка авторизации';
-            Toast.show(errorDesc, 'error');
+            Toast.show(params.get('error_description') || 'Ошибка авторизации', 'error');
             history.replaceState(null, '', window.location.pathname);
-            Router.go('home');
-            return;
+            Router.go('home'); return;
         }
 
-        // 2. Check Session from Hash (Magic Link / Email Confirmation)
         try {
             const h = window.location.hash.substring(1);
             if (h && h.includes('access_token=')) {
@@ -337,31 +284,22 @@ const Auth = {
                 
                 if (access_token) {
                     state.session = { access_token, refresh_token };
-                    
-                    // Fetch User Data
-                    const userData = await Api.get('/auth/v1/user');
-                    state.user = userData;
-                    
-                    // Fetch Profile
+                    state.user = await Api.get('/auth/v1/user');
                     const profiles = await Api.get(`/rest/v1/profiles?select=*&id=eq.${state.user.id}`);
                     state.profile = profiles[0] || null;
                     
-                    // Clear hash safely
                     history.replaceState(null, '', window.location.pathname);
-                    
+                    localStorage.setItem('nexus_session', JSON.stringify({ session: state.session, user: state.user, profile: state.profile }));
                     Auth.updateUI();
                     Toast.show('Успешный вход!', 'success');
                     return;
                 }
             }
             
-            // Try restore from localStorage (optional persistence)
             const savedSession = localStorage.getItem('nexus_session');
             if (savedSession) {
                 const parsed = JSON.parse(savedSession);
-                state.session = parsed.session;
-                state.user = parsed.user;
-                state.profile = parsed.profile;
+                state.session = parsed.session; state.user = parsed.user; state.profile = parsed.profile;
                 Auth.updateUI();
             } else {
                 Auth.updateUI();
@@ -387,57 +325,56 @@ const Auth = {
 
         if (!email || !password) { Toast.show('Заполните все поля', 'error'); return; }
 
-        btn.classList.add('loading'); btn.disabled = true;
+        // Блокируем кнопку НАДЕЖНО
+        btn.classList.add('loading'); 
+        btn.disabled = true;
 
         try {
             let responseData;
             
             if (state.authMode === 'login') {
-                // FIXED: Direct POST to token endpoint
                 responseData = await Api.post('/auth/v1/token?grant_type=password', { email, password });
             } else {
-                // FIXED: Direct POST to signup endpoint
                 responseData = await Api.post('/auth/v1/signup', { email, password });
-                Toast.show('Регистрация успешна! Проверьте почту для подтверждения.', 'success');
-                // For signup, we might not get full session immediately depending on config
                 if (responseData.user && !responseData.session) {
-                    btn.classList.remove('loading'); btn.disabled = false;
-                    return; 
+                    Toast.show('Регистрация успешна! Проверьте почту.', 'success');
+                    return; // При регистрации без автовхода выходим, но finally разблокирует кнопку
                 }
             }
 
-            // Process successful auth response
+            // 1. СОХРАНЯЕМ ДАННЫЕ В STATE И LOCALSTORAGE
             if (responseData.session) {
                 state.session = responseData.session;
                 state.user = responseData.user;
                 
-                // Create/Fetch Profile
+                // Надежная загрузка/создание профиля
                 let profiles = await Api.get(`/rest/v1/profiles?select=*&id=eq.${state.user.id}`);
                 if (profiles.length === 0) {
-                    // Auto-create profile if missing
                     await Api.post('/rest/v1/profiles', { 
-                        id: state.user.id, 
-                        username: state.user.email.split('@')[0], 
-                        role: 'user' 
+                        id: state.user.id, username: state.user.email.split('@')[0], role: 'user' 
                     });
                     profiles = [{ id: state.user.id, username: state.user.email.split('@')[0], role: 'user' }];
                 }
                 state.profile = profiles[0];
 
-                // Persist session
                 localStorage.setItem('nexus_session', JSON.stringify({
                     session: state.session, user: state.user, profile: state.profile
                 }));
 
+                // 2. ЗАКРЫВАЕМ МОДАЛКУ ДО ОБНОВЛЕНИЯ UI
                 document.getElementById('auth-modal').style.display = 'none';
+
+                // 3. ОБНОВЛЯЕМ ИНТЕРФЕЙС
                 Auth.updateUI();
-                Toast.show(state.authMode === 'login' ? 'С возвращением!' : 'Добро пожаловать!', 'success');
+                Toast.show(state.authMode === 'login' ? 'Вы успешно вошли!' : 'Добро пожаловать!', 'success');
             }
 
         } catch (err) {
             Toast.show(err.message, 'error');
         } finally {
-            btn.classList.remove('loading'); btn.disabled = false;
+            // 4. ГАРАНТИРОВАННО РАЗБЛОКИРУЕМ КНОПКУ В ЛЮБОМ СЛУЧАЕ
+            btn.classList.remove('loading');
+            btn.disabled = false;
         }
     },
 
@@ -452,9 +389,8 @@ const Auth = {
     updateUI: () => {
         const isLoggedIn = !!state.user;
         const isAdmin = state.profile?.role === 'admin';
-        const isConfirmed = !!state.user?.email_confirmed_at; // CRITICAL FIX
+        const isConfirmed = !!state.user?.email_confirmed_at;
 
-        // Toggle Lock Screen
         const lockScreen = document.getElementById('lock-screen');
         if (isLoggedIn && isConfirmed) {
             lockScreen.classList.add('hidden');
@@ -462,12 +398,8 @@ const Auth = {
             lockScreen.classList.remove('hidden');
         }
 
-        // Toggle Admin Nav
-        document.querySelectorAll('.admin-only').forEach(el => {
-            el.classList.toggle('hidden', !isAdmin);
-        });
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
 
-        // Update Auth Button
         const authBtn = document.getElementById('btn-auth-toggle');
         if (isLoggedIn) {
             authBtn.textContent = 'Выйти';
@@ -477,12 +409,10 @@ const Auth = {
             authBtn.onclick = () => document.getElementById('auth-modal').style.display = 'flex';
         }
 
-        // Refresh current view if needed
         Renderer.renderCurrentTab();
     }
 };
 
-// --- ROUTER & RENDERER ---
 const Router = {
     go: (tab) => {
         state.currentTab = tab;
@@ -495,7 +425,6 @@ const Renderer = {
     renderCurrentTab: () => {
         const container = document.getElementById('content-area');
         container.innerHTML = ''; 
-        
         switch(state.currentTab) {
             case 'home': Renderer.home(container); break;
             case 'forum': Renderer.forum(container); break;
@@ -517,17 +446,14 @@ const Renderer = {
                     <button class="btn btn-primary" onclick="Router.go('forum')">Перейти на Форум</button>
                     <button class="btn glass" onclick="Router.go('loader')">Скачать Лоадер</button>
                 </div>
-            </div>
-        `;
+            </div>`;
     },
 
     loader: async (container) => {
         container.innerHTML = `<div class="glass card loader-hero"><div class="spinner" style="display:block; width:40px; height:40px;"></div><p>Загрузка информации...</p></div>`;
-        
         try {
             const loaders = await Api.get('/rest/v1/loaders?select=*&order=created_at.desc&limit=1');
             state.loaders = loaders;
-            
             const latest = loaders[0];
             const canDownload = !!state.user && !!state.user.email_confirmed_at;
 
@@ -535,7 +461,6 @@ const Renderer = {
                 <div class="glass card loader-hero fade-in">
                     <div style="color: var(--accent-secondary); font-weight: 700; letter-spacing: 2px;">CLIENT LOADER</div>
                     <div class="loader-version">${latest ? Utils.escapeHtml(latest.version) : 'v0.0.0'}</div>
-                    
                     ${latest ? `
                         <div class="loader-status">
                             <span style="width: 8px; height: 8px; background: var(--accent-primary); border-radius: 50%; box-shadow: 0 0 10px var(--accent-primary);"></span>
@@ -544,36 +469,26 @@ const Renderer = {
                         <p style="color: var(--text-muted); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto;">
                             ${Utils.escapeHtml(latest.description || 'Стабильная версия с обновленным обходом античита.')}
                         </p>
-                        
                         ${canDownload ? `
                             <button id="btn-download-loader" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;">
                                 <div class="spinner"></div><span>⬇ Скачать Релиз</span>
-                            </button>
-                        ` : `
+                            </button>` : `
                             <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); padding: 1rem; border-radius: var(--radius-md); color: var(--danger);">
                                 ⚠ Войдите и подтвердите почту, чтобы скачать.
-                            </div>
-                        `}
+                            </div>`}
                     ` : '<p>Релизы пока не загружены.</p>'}
-                </div>
-            `;
+                </div>`;
 
             if (canDownload && latest) {
                 document.getElementById('btn-download-loader').onclick = async (e) => {
-                    const btn = e.currentTarget;
-                    btn.classList.add('loading'); btn.disabled = true;
+                    const btn = e.currentTarget; btn.classList.add('loading'); btn.disabled = true;
                     try {
-                        const url = `${SUPABASE_URL}/storage/v1/object/public/loaders/${latest.file_path}`;
-                        window.open(url, '_blank');
+                        window.open(`${SUPABASE_URL}/storage/v1/object/public/loaders/${latest.file_path}`, '_blank');
                         Toast.show('Загрузка началась', 'success');
-                    } catch (err) {
-                        Toast.show('Ошибка ссылки скачивания', 'error');
-                    } finally {
-                        btn.classList.remove('loading'); btn.disabled = false;
-                    }
+                    } catch (err) { Toast.show('Ошибка ссылки скачивания', 'error'); }
+                    finally { btn.classList.remove('loading'); btn.disabled = false; }
                 };
             }
-
         } catch (err) {
             container.innerHTML = `<div class="glass card loader-hero"><p style="color:var(--danger)">Ошибка загрузки: ${err.message}</p></div>`;
         }
@@ -581,11 +496,9 @@ const Renderer = {
 
     forum: async (container) => {
         container.innerHTML = `<div class="glass card" style="padding:2rem;"><div class="spinner" style="display:block; margin:auto;"></div></div>`;
-        
         try {
             const posts = await Api.get('/rest/v1/posts?select=*,profiles(username)&order=created_at.desc');
             state.posts = posts;
-
             container.innerHTML = `
                 <div class="fade-in">
                     <div class="filters-bar">
@@ -595,8 +508,7 @@ const Renderer = {
                         <button class="btn btn-primary" id="btn-new-post">+ Новый пост</button>
                     </div>
                     <div id="posts-grid" class="grid"></div>
-                </div>
-            `;
+                </div>`;
 
             const renderPosts = (list) => {
                 const grid = document.getElementById('posts-grid');
@@ -613,13 +525,9 @@ const Renderer = {
                         ${p.image_url ? `<div style="margin-top:0.5rem; height:120px; background:url('${Utils.sanitizeUrl(p.image_url)}') center/cover; border-radius:var(--radius-md); cursor:pointer;" class="lightbox-trigger" data-src="${Utils.sanitizeUrl(p.image_url)}"></div>` : ''}
                         <div style="display:flex; gap:0.5rem; margin-top:auto;">
                             ${p.cfg_url ? `<a href="${Utils.sanitizeUrl(p.cfg_url)}" target="_blank" class="tag" style="color:var(--accent-primary); border:1px solid rgba(16,185,129,0.3);">.CFG CONFIG</a>` : ''}
-                            <button class="btn glass" style="padding:0.3rem 0.8rem; font-size:0.8rem; margin-left:auto;" onclick="Forum.like(${p.id}, this)">
-                                ❤ ${p.likes_count || 0}
-                            </button>
+                            <button class="btn glass" style="padding:0.3rem 0.8rem; font-size:0.8rem; margin-left:auto;" onclick="Forum.like(${p.id}, this)">❤ ${p.likes_count || 0}</button>
                         </div>
-                    </div>
-                `).join('');
-
+                    </div>`).join('');
                 document.querySelectorAll('.lightbox-trigger').forEach(el => {
                     el.onclick = () => {
                         const lb = document.getElementById('lightbox');
@@ -628,18 +536,14 @@ const Renderer = {
                     };
                 });
             };
-
             renderPosts(posts);
-
             document.getElementById('forum-search').addEventListener('input', (e) => {
                 const term = e.target.value.toLowerCase();
                 renderPosts(posts.filter(p => p.title.toLowerCase().includes(term) || p.content.toLowerCase().includes(term)));
             });
-
             document.getElementById('filter-all').onclick = () => renderPosts(posts);
             document.getElementById('filter-cfg').onclick = () => renderPosts(posts.filter(p => p.cfg_url));
             document.getElementById('btn-new-post').onclick = () => Forum.createPostModal();
-
         } catch (err) {
             container.innerHTML = `<div class="glass card"><p style="color:var(--danger)">Ошибка форума: ${err.message}</p></div>`;
         }
@@ -647,8 +551,7 @@ const Renderer = {
 
     profile: (container) => {
         if (!state.user) {
-            container.innerHTML = `<div class="glass card" style="text-align:center; padding:4rem;"><p>Войдите, чтобы видеть профиль.</p></div>`;
-            return;
+            container.innerHTML = `<div class="glass card" style="text-align:center; padding:4rem;"><p>Войдите, чтобы видеть профиль.</p></div>`; return;
         }
         container.innerHTML = `
             <div class="glass card fade-in" style="max-width:600px; margin:auto;">
@@ -677,88 +580,51 @@ const Renderer = {
                         </div>
                     </div>
                 </div>
-            </div>
-        `;
+            </div>`;
     },
 
     admin: (container) => {
-        if (state.profile?.role !== 'admin') {
-            Router.go('home'); return;
-        }
+        if (state.profile?.role !== 'admin') { Router.go('home'); return; }
         container.innerHTML = `
             <div class="fade-in">
                 <h2 style="margin-bottom:1.5rem;">⚙ Панель Администратора</h2>
                 <div class="glass card" style="margin-bottom:2rem;">
                     <h3 style="margin-bottom:1rem;">📦 Загрузить новый Лоадер</h3>
-                    <div class="input-group">
-                        <label>Версия</label>
-                        <input type="text" id="adm-ver" placeholder="v1.2.0">
-                    </div>
-                    <div class="input-group">
-                        <label>Описание</label>
-                        <textarea id="adm-desc" rows="3" placeholder="Что нового..."></textarea>
-                    </div>
+                    <div class="input-group"><label>Версия</label><input type="text" id="adm-ver" placeholder="v1.2.0"></div>
+                    <div class="input-group"><label>Описание</label><textarea id="adm-desc" rows="3" placeholder="Что нового..."></textarea></div>
                     <div class="input-group">
                         <label>Файл Лоадера (.exe)</label>
-                        <div class="file-drop-zone" id="adm-file-zone">
-                            Нажмите или перетащите файл сюда
-                            <input type="file" id="adm-file" accept=".exe,.zip" style="display:none">
-                            <div class="file-info" id="adm-file-info"></div>
-                        </div>
+                        <div class="file-drop-zone" id="adm-file-zone">Нажмите или перетащите файл сюда<input type="file" id="adm-file" accept=".exe,.zip" style="display:none"><div class="file-info" id="adm-file-info"></div></div>
                     </div>
-                    <button id="btn-upload-loader" class="btn btn-primary" style="width:100%;">
-                        <div class="spinner"></div><span>Загрузить на Сервер</span>
-                    </button>
+                    <button id="btn-upload-loader" class="btn btn-primary" style="width:100%;"><div class="spinner"></div><span>Загрузить на Сервер</span></button>
                 </div>
-            </div>
-        `;
+            </div>`;
 
-        const zone = document.getElementById('adm-file-zone');
-        const input = document.getElementById('adm-file');
-        const info = document.getElementById('adm-file-info');
-        
+        const zone = document.getElementById('adm-file-zone'), input = document.getElementById('adm-file'), info = document.getElementById('adm-file-info');
         zone.onclick = () => input.click();
-        input.onchange = (e) => {
-            const f = e.target.files[0];
-            if(f) info.textContent = `Выбрано: ${f.name} (${Utils.formatBytes(f.size)})`;
-        };
+        input.onchange = (e) => { if(e.target.files[0]) info.textContent = `Выбрано: ${e.target.files[0].name} (${Utils.formatBytes(e.target.files[0].size)})`; };
 
         document.getElementById('btn-upload-loader').onclick = async (e) => {
             const btn = e.currentTarget;
-            const ver = document.getElementById('adm-ver').value.trim();
-            const desc = document.getElementById('adm-desc').value.trim();
-            const file = input.files[0];
-
+            const ver = document.getElementById('adm-ver').value.trim(), desc = document.getElementById('adm-desc').value.trim(), file = input.files[0];
             if (!ver || !file) { Toast.show('Заполните версию и выберите файл', 'error'); return; }
-
             btn.classList.add('loading'); btn.disabled = true;
             try {
                 const fileName = `loader_${Date.now()}_${file.name}`;
                 await Api.uploadFile('loaders', fileName, file);
-                
-                await Api.post('/rest/v1/loaders', {
-                    version: ver, description: desc, file_path: fileName, created_at: new Date().toISOString()
-                });
-                
+                await Api.post('/rest/v1/loaders', { version: ver, description: desc, file_path: fileName, created_at: new Date().toISOString() });
                 Toast.show('Лоадер успешно опубликован!', 'success');
-                document.getElementById('adm-ver').value = '';
-                document.getElementById('adm-desc').value = '';
-                input.value = ''; info.textContent = '';
+                document.getElementById('adm-ver').value = ''; document.getElementById('adm-desc').value = ''; input.value = ''; info.textContent = '';
                 Router.go('loader');
-            } catch (err) {
-                Toast.show('Ошибка загрузки: ' + err.message, 'error');
-            } finally {
-                btn.classList.remove('loading'); btn.disabled = false;
-            }
+            } catch (err) { Toast.show('Ошибка загрузки: ' + err.message, 'error'); }
+            finally { btn.classList.remove('loading'); btn.disabled = false; }
         };
     }
 };
 
-// --- FORUM ACTIONS ---
 const Forum = {
     createPostModal: () => {
         if (!state.user) { Toast.show('Требуется авторизация', 'error'); return; }
-        
         const modal = document.createElement('div');
         modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);';
         modal.innerHTML = `
@@ -766,79 +632,38 @@ const Forum = {
                 <h3 style="margin-bottom:1rem;">Новый Пост</h3>
                 <input type="text" id="post-title" placeholder="Заголовок" style="margin-bottom:1rem;">
                 <textarea id="post-content" rows="5" placeholder="Текст поста..." style="margin-bottom:1rem;"></textarea>
-                
-                <div class="file-drop-zone" id="post-img-zone" style="padding:1rem; margin-bottom:1rem;">
-                    📷 Прикрепить скриншот
-                    <input type="file" id="post-img" accept="image/*" style="display:none">
-                    <div class="file-info" id="post-img-info"></div>
-                </div>
-                
-                <div class="file-drop-zone" id="post-cfg-zone" style="padding:1rem; margin-bottom:1rem;">
-                    📄 Прикрепить .cfg
-                    <input type="file" id="post-cfg" accept=".cfg,.txt" style="display:none">
-                    <div class="file-info" id="post-cfg-info"></div>
-                </div>
-
+                <div class="file-drop-zone" id="post-img-zone" style="padding:1rem; margin-bottom:1rem;">📷 Прикрепить скриншот<input type="file" id="post-img" accept="image/*" style="display:none"><div class="file-info" id="post-img-info"></div></div>
+                <div class="file-drop-zone" id="post-cfg-zone" style="padding:1rem; margin-bottom:1rem;">📄 Прикрепить .cfg<input type="file" id="post-cfg" accept=".cfg,.txt" style="display:none"><div class="file-info" id="post-cfg-info"></div></div>
                 <div style="display:flex;gap:1rem;">
                     <button id="btn-cancel-post" class="btn glass" style="flex:1;">Отмена</button>
-                    <button id="btn-submit-post" class="btn btn-primary" style="flex:1;">
-                        <div class="spinner"></div><span>Опубликовать</span>
-                    </button>
+                    <button id="btn-submit-post" class="btn btn-primary" style="flex:1;"><div class="spinner"></div><span>Опубликовать</span></button>
                 </div>
-            </div>
-        `;
+            </div>`;
         document.body.appendChild(modal);
-
-        const bindFile = (zoneId, inputId, infoId) => {
-            const z = document.getElementById(zoneId);
-            const i = document.getElementById(inputId);
-            const inf = document.getElementById(infoId);
-            z.onclick = () => i.click();
-            i.onchange = (e) => { if(e.target.files[0]) inf.textContent = e.target.files[0].name; };
+        const bindFile = (zId, iId, infId) => {
+            const z = document.getElementById(zId), i = document.getElementById(iId), inf = document.getElementById(infId);
+            z.onclick = () => i.click(); i.onchange = (e) => { if(e.target.files[0]) inf.textContent = e.target.files[0].name; };
         };
         bindFile('post-img-zone', 'post-img', 'post-img-info');
         bindFile('post-cfg-zone', 'post-cfg', 'post-cfg-info');
-
         document.getElementById('btn-cancel-post').onclick = () => modal.remove();
         modal.onclick = (e) => { if(e.target === modal) modal.remove(); };
-
         document.getElementById('btn-submit-post').onclick = async (e) => {
             const btn = e.currentTarget;
-            const title = document.getElementById('post-title').value.trim();
-            const content = document.getElementById('post-content').value.trim();
-            const imgFile = document.getElementById('post-img').files[0];
-            const cfgFile = document.getElementById('post-cfg').files[0];
-
+            const title = document.getElementById('post-title').value.trim(), content = document.getElementById('post-content').value.trim();
+            const imgFile = document.getElementById('post-img').files[0], cfgFile = document.getElementById('post-cfg').files[0];
             if (!title || !content) { Toast.show('Заполните заголовок и текст', 'error'); return; }
-
             btn.classList.add('loading'); btn.disabled = true;
             try {
                 let imgUrl = null, cfgUrl = null;
-                
-                if (imgFile) {
-                    const imgRes = await Api.uploadFile('forum-files', `img_${Date.now()}_${imgFile.name}`, imgFile);
-                    imgUrl = `${SUPABASE_URL}/storage/v1/object/public/forum-files/${imgRes.Key || imgRes.name}`;
-                }
-                if (cfgFile) {
-                    const cfgRes = await Api.uploadFile('forum-files', `cfg_${Date.now()}_${cfgFile.name}`, cfgFile);
-                    cfgUrl = `${SUPABASE_URL}/storage/v1/object/public/forum-files/${cfgRes.Key || cfgRes.name}`;
-                }
-
-                await Api.post('/rest/v1/posts', {
-                    title, content, image_url: imgUrl, cfg_url: cfgUrl, author_id: state.user.id
-                });
-
-                Toast.show('Пост опубликован!', 'success');
-                modal.remove();
-                Router.go('forum');
-            } catch (err) {
-                Toast.show('Ошибка: ' + err.message, 'error');
-            } finally {
-                btn.classList.remove('loading'); btn.disabled = false;
-            }
+                if (imgFile) { const r = await Api.uploadFile('forum-files', `img_${Date.now()}_${imgFile.name}`, imgFile); imgUrl = `${SUPABASE_URL}/storage/v1/object/public/forum-files/${r.Key || r.name}`; }
+                if (cfgFile) { const r = await Api.uploadFile('forum-files', `cfg_${Date.now()}_${cfgFile.name}`, cfgFile); cfgUrl = `${SUPABASE_URL}/storage/v1/object/public/forum-files/${r.Key || r.name}`; }
+                await Api.post('/rest/v1/posts', { title, content, image_url: imgUrl, cfg_url: cfgUrl, author_id: state.user.id });
+                Toast.show('Пост опубликован!', 'success'); modal.remove(); Router.go('forum');
+            } catch (err) { Toast.show('Ошибка: ' + err.message, 'error'); }
+            finally { btn.classList.remove('loading'); btn.disabled = false; }
         };
     },
-
     like: async (postId, btn) => {
         if (!state.user) { Toast.show('Войдите, чтобы лайкнуть', 'error'); return; }
         try {
@@ -846,27 +671,15 @@ const Forum = {
             btn.innerHTML = `❤ ${current + 1}`;
             await Api.post('/rest/v1/likes', { post_id: postId, user_id: state.user.id });
             Toast.show('Лайк поставлен', 'success');
-        } catch (err) {
-            Toast.show('Не удалось поставить лайк', 'error');
-            Renderer.renderCurrentTab();
-        }
+        } catch (err) { Toast.show('Не удалось поставить лайк', 'error'); Renderer.renderCurrentTab(); }
     }
 };
 
-// --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', async () => {
-    document.getElementById('lightbox').onclick = () => {
-        document.getElementById('lightbox').style.display = 'none';
-    };
-
-    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
-        btn.onclick = () => Router.go(btn.dataset.tab);
-    });
-
+    document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').style.display = 'none';
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => btn.onclick = () => Router.go(btn.dataset.tab));
     document.getElementById('btn-unlock-login').onclick = () => document.getElementById('auth-modal').style.display = 'flex';
-    
     document.getElementById('auth-form').onsubmit = Auth.submit;
-
     await Auth.init();
 });
 </script>
