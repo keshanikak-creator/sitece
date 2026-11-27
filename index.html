@@ -4,967 +4,777 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEXUS // Gaming Hub</title>
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-
     <style>
-        /* ==========================================
-           1. БАЗОВЫЕ ПЕРЕМЕННЫЕ И СТИЛИ
-           ========================================== */
+        /* --- CORE VARIABLES & RESET --- */
         :root {
-            --bg-main: #090d16;
-            --bg-panel: rgba(18, 24, 38, 0.7);
-            --bg-panel-hover: rgba(26, 34, 52, 0.9);
-            --text-main: #e2e8f0;
-            --text-muted: #64748b;
-            --accent-emerald: #10b981;
-            --accent-emerald-glow: rgba(16, 185, 129, 0.3);
-            --accent-purple: #8b5cf6;
-            --accent-purple-glow: rgba(139, 92, 246, 0.3);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --font-main: 'Inter', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
+            --bg-base: #060911;
+            --bg-panel: rgba(20, 25, 40, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #10b981; /* Emerald */
+            --accent-secondary: #8b5cf6; /* Electric Violet */
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
-            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-md: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
         
         body {
-            background-color: var(--bg-main);
+            background-color: var(--bg-base);
             color: var(--text-main);
-            font-family: var(--font-main);
+            font-family: var(--font-stack);
             min-height: 100vh;
             overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
-            background-attachment: fixed;
+            position: relative;
         }
 
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-main); }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-        /* ==========================================
-           2. HEADER
-           ========================================== */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            padding: 16px 32px;
-            background: rgba(9, 13, 22, 0.8);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        /* Ambient Glow Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%; left: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+            z-index: -1; pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -20%; right: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+            z-index: -1; pointer-events: none;
         }
 
-        .logo {
-            font-family: var(--font-mono);
-            font-size: 1.5rem;
-            font-weight: 900;
-            letter-spacing: 2px;
-            background: linear-gradient(135deg, var(--accent-emerald), var(--accent-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 24px;
-            align-items: center;
-        }
-
-        .nav-link {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: var(--transition);
-            cursor: pointer;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            color: var(--accent-emerald);
-            text-shadow: 0 0 10px var(--accent-emerald-glow);
-        }
-
-        /* ==========================================
-           3. MAIN LAYOUT
-           ========================================== */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 32px 24px;
-            min-height: calc(100vh - 65px);
-        }
-
-        .page {
-            display: none;
-            animation: fadeIn 0.4s ease forwards;
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Glassmorphism */
-        .glass-panel {
+        /* --- UTILITIES & GLASSMORPHISM --- */
+        .glass {
             background: var(--bg-panel);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            transition: var(--transition);
         }
 
-        /* Buttons */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- LAYOUT --- */
+        .app-container { max-width: 1200px; margin: 0 auto; padding: 2rem; display: flex; flex-direction: column; gap: 2rem; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border); }
+        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 2px; background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary)); -webkit-background-clip: text; color: transparent; }
+        
+        nav { display: flex; gap: 1rem; }
+        .nav-btn {
+            background: transparent; border: 1px solid transparent; color: var(--text-muted);
+            padding: 0.6rem 1.2rem; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); font-weight: 500;
+        }
+        .nav-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .nav-btn.active { color: var(--accent-primary); border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.1); }
+
+        main { min-height: 60vh; }
+
+        /* --- COMPONENTS --- */
         .btn {
-            padding: 12px 24px;
-            border-radius: var(--radius-sm);
-            border: none;
-            font-family: var(--font-main);
-            font-weight: 700;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            padding: 0.8rem 1.5rem; border-radius: var(--radius-md); border: none; 
+            font-weight: 600; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
         }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background: var(--accent-primary); color: #000; }
+        .btn-primary:hover { filter: brightness(1.1); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
         
-        .btn-primary {
-            background: var(--accent-emerald);
-            color: #000;
-            box-shadow: 0 0 15px var(--accent-emerald-glow);
+        .input-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        input, textarea, select {
+            background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: var(--text-main);
+            padding: 0.8rem; border-radius: var(--radius-md); font-family: inherit; transition: var(--transition);
         }
-        .btn-primary:hover:not(:disabled) {
-            background: #34d399;
-            box-shadow: 0 0 25px var(--accent-emerald-glow);
-            transform: translateY(-2px);
-        }
+        input:focus, textarea:focus { border-color: var(--accent-secondary); box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2); }
 
-        .btn-secondary {
-            background: rgba(139, 92, 246, 0.15);
-            color: var(--accent-purple);
-            border: 1px solid rgba(139, 92, 246, 0.3);
+        /* File Upload Styling */
+        .file-drop-zone {
+            border: 2px dashed var(--glass-border); border-radius: var(--radius-md); padding: 2rem;
+            text-align: center; cursor: pointer; transition: var(--transition); color: var(--text-muted);
         }
-        .btn-secondary:hover:not(:disabled) {
-            background: rgba(139, 92, 246, 0.25);
-            transform: translateY(-2px);
-        }
+        .file-drop-zone:hover { border-color: var(--accent-primary); color: var(--text-main); background: rgba(16, 185, 129, 0.05); }
+        .file-info { margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent-primary); word-break: break-all; }
 
-        /* Inputs */
-        .input-group { margin-bottom: 16px; }
-        .input-group label {
-            display: block;
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 6px;
-        }
-        .input-field {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 12px 16px;
-            color: var(--text-main);
-            font-family: var(--font-main);
-            font-size: 0.9rem;
-            outline: none;
-            transition: var(--transition);
-        }
-        .input-field:focus {
-            border-color: var(--accent-emerald);
-            box-shadow: 0 0 10px var(--accent-emerald-glow);
-        }
+        /* Cards & Grids */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .card { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; transition: var(--transition); }
+        .card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); }
+        .card-title { font-size: 1.2rem; font-weight: 700; }
+        .card-meta { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .tag { padding: 0.2rem 0.6rem; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 0.7rem; }
 
-        /* ==========================================
-           4. СТРАНИЦЫ
-           ========================================== */
+        /* Loader Section */
+        .loader-hero { text-align: center; padding: 4rem 2rem; }
+        .loader-version { font-size: 3rem; font-weight: 900; margin: 1rem 0; background: linear-gradient(to bottom, #fff, #aaa); -webkit-background-clip: text; color: transparent; }
+        .loader-status { color: var(--accent-primary); font-weight: 600; margin-bottom: 2rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
         
-        /* Home */
-        .hero {
-            text-align: center;
-            padding: 80px 20px;
-        }
-        .hero h1 {
-            font-size: 4rem;
-            font-weight: 900;
-            line-height: 1.1;
-            margin-bottom: 16px;
-            background: linear-gradient(135deg, #fff, var(--text-muted));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .hero p {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto 32px;
-        }
+        /* Lock Screen */
+        .lock-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 100; background: rgba(6, 9, 17, 0.8); backdrop-filter: blur(20px); }
+        .lock-box { max-width: 400px; padding: 2rem; text-align: center; }
 
-        /* Loader Page */
-        .loader-wrapper {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 40px;
-            text-align: center;
-        }
-        .loader-icon {
-            font-size: 4rem;
-            margin-bottom: 24px;
-            display: inline-block;
-            animation: float 3s ease-in-out infinite;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        .loader-version {
-            font-family: var(--font-mono);
-            color: var(--accent-emerald);
-            font-size: 1.2rem;
-            margin-bottom: 16px;
-        }
-
-        /* Forum */
-        .forum-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-        .post-card {
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .post-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .post-author {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-emerald), var(--accent-purple));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            color: white;
-            text-transform: uppercase;
-            font-size: 1.2rem;
-        }
-        .post-content {
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-        .post-footer {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 16px;
-        }
-        .like-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: var(--transition);
-        }
-        .like-btn.liked { color: #ef4444; }
-
-        /* Profile */
-        .profile-card {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 40px;
-            text-align: center;
-        }
-        .profile-card .avatar {
-            width: 100px;
-            height: 100px;
-            font-size: 3rem;
-            margin: 0 auto 24px;
-        }
-
-        /* Admin */
-        .admin-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-        @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
-        .admin-card { padding: 32px; }
-        .admin-title {
-            font-size: 1.5rem;
-            font-weight: 800;
-            margin-bottom: 24px;
-            color: var(--accent-purple);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        /* Ошибки */
-        .error-banner {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #ef4444;
-            padding: 24px;
-            border-radius: var(--radius-md);
-            text-align: center;
-            margin: 40px auto;
-            max-width: 600px;
-        }
-        .error-banner h3 { margin-bottom: 8px; }
-
-        /* Toasts */
-        #toast-container {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            z-index: 1000;
-        }
+        /* Toast System */
+        #toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.8rem; }
         .toast {
-            padding: 16px 24px;
-            border-radius: var(--radius-sm);
-            background: var(--bg-panel);
-            backdrop-filter: blur(12px);
-            border-left: 4px solid var(--accent-emerald);
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.9rem;
-            animation: slideIn 0.3s ease forwards;
+            padding: 1rem 1.5rem; border-radius: var(--radius-md); color: #fff; font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 0.8rem;
+            animation: slideInRight 0.3s ease forwards; min-width: 300px; border-left: 4px solid;
         }
-        .toast.error { border-left-color: #ef4444; }
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
+        .toast.success { background: rgba(16, 185, 129, 0.15); border-color: var(--accent-primary); backdrop-filter: blur(10px); }
+        .toast.error { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); backdrop-filter: blur(10px); }
+        .toast.info { background: rgba(139, 92, 246, 0.15); border-color: var(--accent-secondary); backdrop-filter: blur(10px); }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateX(20px); } }
+
+        /* Lightbox */
+        #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+        #lightbox img { max-width: 90vw; max-height: 90vh; border-radius: var(--radius-md); box-shadow: 0 0 50px rgba(0,0,0,0.8); }
 
         /* Spinner */
-        .spinner {
-            width: 20px;
-            height: 20px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
+        .spinner { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+        .btn.loading .spinner { display: block; }
+        .btn.loading span { display: none; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ==========================================
-           5. АДАПТИВНОСТЬ
-           ========================================== */
-        @media (max-width: 768px) {
-            header { padding: 12px 16px; flex-direction: column; gap: 16px; }
-            .nav-links { width: 100%; justify-content: space-between; }
-            .hero h1 { font-size: 2.5rem; }
-            .container { padding: 16px; }
-        }
+        /* Filters */
+        .filters-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .search-input { flex: 1; min-width: 200px; }
     </style>
 </head>
 <body>
 
+<div id="toast-container"></div>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen" class="lock-screen hidden">
+    <div class="glass lock-box fade-in">
+        <h2 style="margin-bottom: 1rem;">🔒 Доступ ограничен</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Для доступа к приватному контенту необходимо войти и подтвердить email.</p>
+        <button id="btn-unlock-login" class="btn btn-primary" style="width: 100%;">Войти / Подтвердить</button>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-container" id="app-root">
     <header>
-        <a href="#home" class="logo">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-emerald)">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-            NEXUS
-        </a>
-        <nav class="nav-links">
-            <a href="#home" class="nav-link" data-page="home">Главная</a>
-            <a href="#forum" class="nav-link" data-page="forum">Форум</a>
-            <a href="#loader" class="nav-link" data-page="loader">Лоадер</a>
-            <a href="#profile" class="nav-link" data-page="profile">Профиль</a>
-            <a href="#admin" class="nav-link" data-page="admin" id="nav-admin" style="display:none; color:var(--accent-purple);">Админка</a>
+        <div class="logo">NEXUS // HUB</div>
+        <nav>
+            <button class="nav-btn active" data-tab="home">Главная</button>
+            <button class="nav-btn" data-tab="forum">Форум</button>
+            <button class="nav-btn" data-tab="loader">Лоадер</button>
+            <button class="nav-btn" data-tab="profile">Профиль</button>
+            <button class="nav-btn admin-only hidden" data-tab="admin">Админка</button>
+            <button id="btn-auth-toggle" class="nav-btn">Войти</button>
         </nav>
-        <div id="header-auth">
-            <!-- Auth buttons here -->
-        </div>
     </header>
 
-    <div class="container">
+    <main id="content-area">
+        <!-- Dynamic Content Injected Here -->
+    </main>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox"><img src="" alt="Preview"></div>
+
+<script>
+/**
+ * NEXUS CORE ENGINE v2.0
+ * Autonomous, Secure, Zero-Dependency
+ */
+
+// ⚙️ CONFIGURATION (ЗАПОЛНИ СВОИМИ ДАННЫМИ)
+const SUPABASE_URL = 'https://rwevuhqttxxorrplpuaj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je';
+
+// --- STATE MANAGEMENT ---
+const state = {
+    user: null,
+    profile: null,
+    session: null,
+    currentTab: 'home',
+    loaders: [],
+    posts: []
+};
+
+// --- SECURITY & UTILS ---
+const Utils = {
+    escapeHtml: (unsafe) => {
+        if (!unsafe) return '';
+        return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    },
+    formatBytes: (bytes, decimals = 2) => {
+        if (!+bytes) return '0 B';
+        const k = 1024; const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+    },
+    sanitizeUrl: (url) => {
+        try { return new URL(url).href; } catch { return '#'; }
+    }
+};
+
+// --- TOAST SYSTEM ---
+const Toast = {
+    show: (message, type = 'info') => {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
         
-        <!-- PAGE: HOME -->
-        <div id="page-home" class="page">
-            <div class="hero">
-                <h1>NEXUS GAMING</h1>
-                <p>Приватное сообщество. Закрытый лоадер. Эксклюзивные конфиги.</p>
-                <button class="btn btn-primary" onclick="window.location.hash = '#loader'">Скачать лоадер</button>
-            </div>
-        </div>
+        let icon = 'ℹ️';
+        if (type === 'success') icon = '✅';
+        if (type === 'error') icon = '❌';
+        
+        el.innerHTML = `<span>${icon}</span> <span>${Utils.escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        
+        setTimeout(() => {
+            el.style.animation = 'fadeOut 0.3s ease forwards';
+            setTimeout(() => el.remove(), 300);
+        }, 4000);
+    }
+};
 
-        <!-- PAGE: FORUM -->
-        <div id="page-forum" class="page">
-            <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 24px;">Форум</h2>
-            
-            <!-- Create Post (only auth) -->
-            <div id="create-post-container" class="glass-panel hidden" style="padding: 24px; margin-bottom: 24px;">
-                <form id="create-post-form" onsubmit="createPost(event)">
-                    <textarea id="post-content" class="input-field" rows="3" placeholder="Поделись конфигом или новостью..." style="margin-bottom: 16px; resize: vertical;"></textarea>
-                    <button type="submit" class="btn btn-primary" id="post-submit-btn">Отправить</button>
-                </form>
-            </div>
+// --- API LAYER ---
+const Api = {
+    headers: () => ({
+        'apikey': SUPABASE_KEY,
+        'Authorization': state.session ? `Bearer ${state.session.access_token}` : '',
+        'Content-Type': 'application/json'
+    }),
+    
+    get: async (path) => {
+        const res = await fetch(`${SUPABASE_URL}${path}`, { headers: Api.headers() });
+        if (!res.ok) throw new Error(`API Error: ${res.status}`);
+        return res.json();
+    },
+    
+    post: async (path, body) => {
+        const res = await fetch(`${SUPABASE_URL}${path}`, {
+            method: 'POST', headers: Api.headers(), body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`API Error: ${res.status}`);
+        return res.json();
+    },
 
-            <div id="posts-container" class="forum-grid">
-                <div class="text-muted text-center" style="padding:40px;">Загрузка...</div>
-            </div>
-        </div>
+    uploadFile: async (bucket, path, file) => {
+        const formData = new FormData();
+        formData.append('', file); // Supabase storage expects empty key for binary
+        
+        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
+            method: 'POST',
+            headers: { 'Authorization': Api.headers().Authorization },
+            body: file
+        });
+        
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.message || 'Upload failed');
+        }
+        return res.json();
+    }
+};
 
-        <!-- PAGE: LOADER -->
-        <div id="page-loader" class="page">
-            <div class="glass-panel loader-wrapper">
-                <div class="loader-icon">🚀</div>
-                <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 8px;">Client Loader</h2>
-                <div class="loader-version" id="loader-version">v0.0.0</div>
-                <p class="text-muted" id="loader-desc" style="margin-bottom: 32px;">Загрузка информации...</p>
+// --- AUTHENTICATION LOGIC ---
+const Auth = {
+    init: async () => {
+        // 1. Handle URL Hash Errors (Black Screen Fix)
+        const hash = window.location.hash;
+        if (hash.includes('error=')) {
+            const params = new URLSearchParams(hash.substring(1));
+            const errorDesc = params.get('error_description') || 'Ошибка авторизации';
+            Toast.show(errorDesc, 'error');
+            history.replaceState(null, '', window.location.pathname);
+            Router.go('home');
+            return;
+        }
+
+        // 2. Check Session
+        try {
+            const { access_token, refresh_token, ...userMeta } = (() => {
+                // Simple parsing of hash for MVP. In prod use supabase-js auth.getSession()
+                const h = window.location.hash.substring(1);
+                if(!h) return {};
+                const p = new URLSearchParams(h);
+                return Object.fromEntries(p.entries());
+            })();
+
+            if (access_token) {
+                state.session = { access_token, refresh_token };
+                state.user = userMeta; // Basic meta from hash
                 
-                <div id="loader-guest" class="hidden" style="color: #ef4444; margin-bottom: 16px; font-weight: 600;">
-                    Войдите и подтвердите почту, чтобы скачать.
+                // Fetch full profile
+                const profiles = await Api.get(`/rest/v1/profiles?select=*&id=eq.${state.user.id}`);
+                state.profile = profiles[0] || null;
+                
+                // Clear hash safely
+                history.replaceState(null, '', window.location.pathname);
+                
+                Auth.updateUI();
+                Toast.show('Успешный вход!', 'success');
+            } else {
+                // Try to restore from localStorage if implemented, otherwise guest
+                Auth.updateUI();
+            }
+        } catch (e) {
+            console.error('Auth Init Error', e);
+            Auth.updateUI();
+        }
+    },
+
+    login: async () => {
+        // Redirect to Supabase Auth UI or Magic Link endpoint
+        // For this single-file demo, we assume a magic link flow or external redirect
+        const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+        window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=email&redirect_to=${encodeURIComponent(redirectUrl)}&scopes=email`;
+        // NOTE: Replace above with your actual Supabase Auth endpoint logic
+    },
+
+    logout: () => {
+        state.user = null; state.profile = null; state.session = null;
+        localStorage.removeItem('nexus_session');
+        Auth.updateUI();
+        Router.go('home');
+        Toast.show('Вы вышли из системы', 'info');
+    },
+
+    updateUI: () => {
+        const isLoggedIn = !!state.user;
+        const isAdmin = state.profile?.role === 'admin';
+        const isConfirmed = !!state.user?.email_confirmed_at; // CRITICAL FIX
+
+        // Toggle Lock Screen
+        const lockScreen = document.getElementById('lock-screen');
+        if (isLoggedIn && isConfirmed) {
+            lockScreen.classList.add('hidden');
+        } else {
+            lockScreen.classList.remove('hidden');
+        }
+
+        // Toggle Admin Nav
+        document.querySelectorAll('.admin-only').forEach(el => {
+            el.classList.toggle('hidden', !isAdmin);
+        });
+
+        // Update Auth Button
+        const authBtn = document.getElementById('btn-auth-toggle');
+        if (isLoggedIn) {
+            authBtn.textContent = 'Выйти';
+            authBtn.onclick = Auth.logout;
+        } else {
+            authBtn.textContent = 'Войти';
+            authBtn.onclick = Auth.login;
+        }
+
+        // Refresh current view if needed
+        Renderer.renderCurrentTab();
+    }
+};
+
+// --- ROUTER & RENDERER ---
+const Router = {
+    go: (tab) => {
+        state.currentTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        Renderer.renderCurrentTab();
+    }
+};
+
+const Renderer = {
+    renderCurrentTab: () => {
+        const container = document.getElementById('content-area');
+        container.innerHTML = ''; 
+        
+        switch(state.currentTab) {
+            case 'home': Renderer.home(container); break;
+            case 'forum': Renderer.forum(container); break;
+            case 'loader': Renderer.loader(container); break;
+            case 'profile': Renderer.profile(container); break;
+            case 'admin': Renderer.admin(container); break;
+        }
+    },
+
+    home: (container) => {
+        container.innerHTML = `
+            <div class="glass card loader-hero fade-in">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🚀</div>
+                <h1>Добро пожаловать в NEXUS</h1>
+                <p style="color: var(--text-muted); max-width: 600px; margin: 1rem auto;">
+                    Приватное сообщество для элитных игроков. Эксклюзивные конфиги, стабильные лоадеры и закрытый форум.
+                </p>
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
+                    <button class="btn btn-primary" onclick="Router.go('forum')">Перейти на Форум</button>
+                    <button class="btn glass" onclick="Router.go('loader')">Скачать Лоадер</button>
                 </div>
-                
-                <button id="loader-download-btn" class="btn btn-primary w-full hidden">Скачать</button>
             </div>
-        </div>
+        `;
+    },
 
-        <!-- PAGE: PROFILE -->
-        <div id="page-profile" class="page">
-            <div class="glass-panel profile-card">
-                <div class="avatar" id="profile-avatar">U</div>
-                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;" id="profile-email">Гость</h2>
-                <p class="text-muted" id="profile-role">Не авторизован</p>
-                
-                <div id="profile-auth-forms" style="margin-top: 32px;">
-                    <!-- Auth form goes here -->
-                    <form id="auth-form" onsubmit="handleAuth(event)">
-                        <div class="input-group">
-                            <input type="email" id="auth-email" class="input-field" placeholder="Email" required>
+    loader: async (container) => {
+        container.innerHTML = `<div class="glass card loader-hero"><div class="spinner" style="display:block; width:40px; height:40px;"></div><p>Загрузка информации...</p></div>`;
+        
+        try {
+            // Fetch latest loader
+            const loaders = await Api.get('/rest/v1/loaders?select=*&order=created_at.desc&limit=1');
+            state.loaders = loaders;
+            
+            const latest = loaders[0];
+            const canDownload = !!state.user && !!state.user.email_confirmed_at;
+
+            container.innerHTML = `
+                <div class="glass card loader-hero fade-in">
+                    <div style="color: var(--accent-secondary); font-weight: 700; letter-spacing: 2px;">CLIENT LOADER</div>
+                    <div class="loader-version">${latest ? Utils.escapeHtml(latest.version) : 'v0.0.0'}</div>
+                    
+                    ${latest ? `
+                        <div class="loader-status">
+                            <span style="width: 8px; height: 8px; background: var(--accent-primary); border-radius: 50%; box-shadow: 0 0 10px var(--accent-primary);"></span>
+                            ONLINE • ${new Date(latest.created_at).toLocaleDateString()}
                         </div>
-                        <div class="input-group">
-                            <input type="password" id="auth-password" class="input-field" placeholder="Пароль" required>
-                        </div>
-                        <button type="submit" id="auth-submit-btn" class="btn btn-primary w-full">Войти</button>
-                    </form>
-                    <div style="margin-top: 16px;">
-                        <a href="#" onclick="toggleAuthMode(event)" id="auth-switch-link" style="color: var(--accent-emerald); font-weight: 700; text-decoration: none;">Регистрация</a>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+                            ${Utils.escapeHtml(latest.description || 'Стабильная версия с обновленным обходом античита.')}
+                        </p>
+                        
+                        ${canDownload ? `
+                            <button id="btn-download-loader" class="btn btn-primary" style="padding: 1rem 3rem; font-size: 1.1rem;">
+                                <div class="spinner"></div><span>⬇ Скачать Релиз</span>
+                            </button>
+                        ` : `
+                            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); padding: 1rem; border-radius: var(--radius-md); color: var(--danger);">
+                                ⚠ Войдите и подтвердите почту, чтобы скачать.
+                            </div>
+                        `}
+                    ` : '<p>Релизы пока не загружены.</p>'}
+                </div>
+            `;
+
+            if (canDownload && latest) {
+                document.getElementById('btn-download-loader').onclick = async (e) => {
+                    const btn = e.currentTarget;
+                    btn.classList.add('loading'); btn.disabled = true;
+                    try {
+                        // Construct public URL or signed URL based on your bucket policy
+                        const url = `${SUPABASE_URL}/storage/v1/object/public/loaders/${latest.file_path}`;
+                        window.open(url, '_blank');
+                        Toast.show('Загрузка началась', 'success');
+                    } catch (err) {
+                        Toast.show('Ошибка ссылки скачивания', 'error');
+                    } finally {
+                        btn.classList.remove('loading'); btn.disabled = false;
+                    }
+                };
+            }
+
+        } catch (err) {
+            container.innerHTML = `<div class="glass card loader-hero"><p style="color:var(--danger)">Ошибка загрузки: ${err.message}</p></div>`;
+        }
+    },
+
+    forum: async (container) => {
+        container.innerHTML = `<div class="glass card" style="padding:2rem;"><div class="spinner" style="display:block; margin:auto;"></div></div>`;
+        
+        try {
+            const posts = await Api.get('/rest/v1/posts?select=*,profiles(username)&order=created_at.desc');
+            state.posts = posts;
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <div class="filters-bar">
+                        <input type="text" id="forum-search" class="search-input glass" placeholder="Поиск по постам...">
+                        <button class="btn glass" id="filter-all">Все посты</button>
+                        <button class="btn glass" id="filter-cfg">📄 Только .cfg</button>
+                        <button class="btn btn-primary" id="btn-new-post">+ Новый пост</button>
                     </div>
+                    <div id="posts-grid" class="grid"></div>
                 </div>
+            `;
 
-                <button id="logout-btn" class="btn btn-secondary w-full hidden" style="margin-top: 24px;" onclick="logout()">Выйти</button>
-            </div>
-        </div>
-
-        <!-- PAGE: ADMIN -->
-        <div id="page-admin" class="page">
-            <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 24px; color: var(--accent-purple);">Админ-панель</h2>
-            
-            <div class="admin-grid">
-                <div class="glass-panel admin-card">
-                    <div class="admin-title">📦 Загрузить лоадер</div>
-                    <form id="admin-loader-form" onsubmit="uploadLoader(event)">
-                        <div class="input-group">
-                            <label>Версия</label>
-                            <input type="text" id="loader-ver" class="input-field" required placeholder="1.0.0">
+            const renderPosts = (list) => {
+                const grid = document.getElementById('posts-grid');
+                grid.innerHTML = list.map(p => `
+                    <div class="glass card">
+                        <div class="card-title">${Utils.escapeHtml(p.title)}</div>
+                        <div class="card-meta">
+                            <span>@${Utils.escapeHtml(p.profiles?.username || 'Anon')}</span>
+                            <span>${new Date(p.created_at).toLocaleDateString()}</span>
                         </div>
-                        <div class="input-group">
-                            <label>Описание</label>
-                            <input type="text" id="loader-desc-input" class="input-field" required placeholder="Новая версия">
+                        <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
+                            ${Utils.escapeHtml(p.content?.substring(0, 150))}${p.content?.length > 150 ? '...' : ''}
+                        </p>
+                        ${p.image_url ? `<div style="margin-top:0.5rem; height:120px; background:url('${Utils.sanitizeUrl(p.image_url)}') center/cover; border-radius:var(--radius-md); cursor:pointer;" class="lightbox-trigger" data-src="${Utils.sanitizeUrl(p.image_url)}"></div>` : ''}
+                        <div style="display:flex; gap:0.5rem; margin-top:auto;">
+                            ${p.cfg_url ? `<a href="${Utils.sanitizeUrl(p.cfg_url)}" target="_blank" class="tag" style="color:var(--accent-primary); border:1px solid rgba(16,185,129,0.3);">.CFG CONFIG</a>` : ''}
+                            <button class="btn glass" style="padding:0.3rem 0.8rem; font-size:0.8rem; margin-left:auto;" onclick="Forum.like(${p.id}, this)">
+                                ❤ ${p.likes_count || 0}
+                            </button>
                         </div>
-                        <div class="input-group">
-                            <label>Файл</label>
-                            <input type="file" id="loader-file" class="input-field" required>
-                        </div>
-                        <button type="submit" class="btn btn-secondary w-full">Загрузить</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+                    </div>
+                `).join('');
 
-    </div>
-
-    <div id="toast-container"></div>
-
-    <script>
-        // ==========================================
-        // 1. КОНФИГУРАЦИЯ
-        // ==========================================
-        const SUPABASE_URL = 'https://rwevuhqttxxorrplpuaj.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je';
-        
-        let currentUser = null;
-        let currentToken = localStorage.getItem('nexus_token') || null;
-        let isLoginMode = true;
-        let userLikes = new Set();
-
-        // ==========================================
-        // 2. УТИЛИТЫ
-        // ==========================================
-        const $ = id => document.getElementById(id);
-        const show = el => el.classList.remove('hidden');
-        const hide = el => el.classList.add('hidden');
-
-        function escapeHTML(str) {
-            if (!str) return '';
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag] || tag));
-        }
-
-        function formatDate(iso) {
-            return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        }
-
-        function showToast(msg, type = 'success') {
-            const container = $('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerText = msg;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        // Fetch с обработкой ошибок
-        async function sbFetch(endpoint, options = {}) {
-            const headers = {
-                'apikey': SUPABASE_KEY,
-                'Content-Type': 'application/json',
-                ...options.headers
+                // Attach lightbox listeners
+                document.querySelectorAll('.lightbox-trigger').forEach(el => {
+                    el.onclick = () => {
+                        const lb = document.getElementById('lightbox');
+                        lb.querySelector('img').src = el.dataset.src;
+                        lb.style.display = 'flex';
+                    };
+                });
             };
-            if (currentToken) headers['Authorization'] = `Bearer ${currentToken}`;
-            
-            try {
-                const res = await fetch(`${SUPABASE_URL}${endpoint}`, { ...options, headers });
-                if (res.status === 401) { logout(); throw new Error('Session expired'); }
-                return res;
-            } catch (e) {
-                if (e.message === 'Failed to fetch') {
-                    showToast('Ошибка сети: проверьте подключение или CORS', 'error');
-                }
-                throw e;
-            }
+
+            renderPosts(posts);
+
+            // Search & Filter Logic
+            document.getElementById('forum-search').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                renderPosts(posts.filter(p => p.title.toLowerCase().includes(term) || p.content.toLowerCase().includes(term)));
+            });
+
+            document.getElementById('filter-all').onclick = () => renderPosts(posts);
+            document.getElementById('filter-cfg').onclick = () => renderPosts(posts.filter(p => p.cfg_url));
+
+            document.getElementById('btn-new-post').onclick = () => Forum.createPostModal();
+
+        } catch (err) {
+            container.innerHTML = `<div class="glass card"><p style="color:var(--danger)">Ошибка форума: ${err.message}</p></div>`;
         }
+    },
 
-        // ==========================================
-        // 3. РОУТИНГ
-        // ==========================================
-        function router() {
-            const hash = window.location.hash || '#home';
-            const page = hash.replace('#', '');
-            
-            // Скрываем все страницы
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-            
-            // Показываем нужную
-            const target = $(`page-${page}`);
-            if (target) target.classList.add('active');
-            
-            const navLink = document.querySelector(`.nav-link[data-page="${page}"]`);
-            if (navLink) navLink.classList.add('active');
-
-            // Загружаем данные при переходе
-            if (page === 'forum') loadPosts();
-            if (page === 'loader') loadLoaderInfo();
-            if (page === 'admin') loadAdminPanel();
+    profile: (container) => {
+        if (!state.user) {
+            container.innerHTML = `<div class="glass card" style="text-align:center; padding:4rem;"><p>Войдите, чтобы видеть профиль.</p></div>`;
+            return;
         }
-
-        window.addEventListener('hashchange', router);
-
-        // ==========================================
-        // 4. АВТОРИЗАЦИЯ
-        // ==========================================
-        async function checkHashToken() {
-            if (window.location.hash.includes('access_token=')) {
-                const params = new URLSearchParams(window.location.hash.substring(1));
-                const token = params.get('access_token');
-                if (token) {
-                    currentToken = token;
-                    localStorage.setItem('nexus_token', token);
-                    window.history.replaceState(null, null, '#home');
-                    await checkSession();
-                }
-            }
-        }
-
-        async function checkSession() {
-            if (!currentToken) { updateAuthUI(); return; }
-            try {
-                const res = await sbFetch('/auth/v1/user');
-                if (res.ok) {
-                    currentUser = await res.json();
-                    await fetchUserRole();
-                    await fetchUserLikes();
-                    updateAuthUI();
-                } else {
-                    logout();
-                }
-            } catch (e) { console.error(e); logout(); }
-        }
-
-        async function fetchUserRole() {
-            if (!currentUser) return;
-            const res = await sbFetch(`/rest/v1/profiles?id=eq.${currentUser.id}&select=role`);
-            if (res.ok) {
-                const data = await res.json();
-                if (data[0]) currentUser.role = data[0].role;
-            }
-        }
-
-        async function fetchUserLikes() {
-            if (!currentUser) return;
-            const res = await sbFetch(`/rest/v1/likes?user_id=eq.${currentUser.id}&select=post_id`);
-            if (res.ok) {
-                const data = await res.json();
-                userLikes = new Set(data.map(l => l.post_id));
-            }
-        }
-
-        function toggleAuthMode(e) {
-            if (e) e.preventDefault();
-            isLoginMode = !isLoginMode;
-            $('auth-submit-btn').innerText = isLoginMode ? 'Войти' : 'Зарегистрироваться';
-            $('auth-switch-link').innerText = isLoginMode ? 'Регистрация' : 'Войти';
-        }
-
-        async function handleAuth(e) {
-            e.preventDefault();
-            const email = $('auth-email').value;
-            const password = $('auth-password').value;
-            const btn = $('auth-submit-btn');
-            
-            btn.disabled = true;
-            btn.innerHTML = '<div class="spinner"></div>';
-
-            try {
-                const endpoint = isLoginMode ? '/auth/v1/token?grant_type=password' : '/auth/v1/signup';
-                const res = await fetch(`${SUPABASE_URL}${endpoint}`, {
-                    method: 'POST',
-                    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error_description || data.msg || 'Ошибка');
-
-                if (isLoginMode) {
-                    currentToken = data.access_token;
-                    localStorage.setItem('nexus_token', currentToken);
-                    await checkSession();
-                    showToast('Успешный вход!');
-                } else {
-                    showToast('Проверьте почту!', 'info');
-                    toggleAuthMode();
-                }
-            } catch (err) {
-                showToast(err.message, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerText = isLoginMode ? 'Войти' : 'Зарегистрироваться';
-            }
-        }
-
-        function logout() {
-            currentToken = null;
-            currentUser = null;
-            userLikes.clear();
-            localStorage.removeItem('nexus_token');
-            updateAuthUI();
-        }
-
-        function updateAuthUI() {
-            if (currentUser) {
-                $('profile-email').innerText = currentUser.email;
-                $('profile-avatar').innerText = currentUser.email[0].toUpperCase();
-                $('profile-role').innerText = currentUser.role === 'admin' ? 'Администратор' : 'Пользователь';
-                hide($('profile-auth-forms'));
-                show($('logout-btn'));
-                show($('create-post-container'));
-                
-                if (currentUser.role === 'admin') {
-                    $('nav-admin').style.display = 'block';
-                } else {
-                    $('nav-admin').style.display = 'none';
-                }
-
-                $('header-auth').innerHTML = `
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <span style="font-weight:700; font-size:0.9rem;">${escapeHTML(currentUser.email)}</span>
-                        <div class="avatar" style="width:32px;height:32px;font-size:0.9rem;">${currentUser.email[0].toUpperCase()}</div>
+        container.innerHTML = `
+            <div class="glass card fade-in" style="max-width:600px; margin:auto;">
+                <div style="display:flex; align-items:center; gap:1.5rem; margin-bottom:2rem;">
+                    <div style="width:80px; height:80px; background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2rem;">
+                        ${state.profile?.username?.[0]?.toUpperCase() || 'U'}
                     </div>
-                `;
-            } else {
-                $('profile-email').innerText = 'Гость';
-                $('profile-avatar').innerText = 'U';
-                $('profile-role').innerText = 'Не авторизован';
-                show($('profile-auth-forms'));
-                hide($('logout-btn'));
-                hide($('create-post-container'));
-                $('nav-admin').style.display = 'none';
-                $('header-auth').innerHTML = `<a href="#profile" class="btn btn-secondary" style="padding:8px 16px;font-size:0.8rem;">Войти</a>`;
-            }
-        }
-
-        // ==========================================
-        // 5. ЛОАДЕР
-        // ==========================================
-        async function loadLoaderInfo() {
-            try {
-                const res = await sbFetch('/rest/v1/loaders?select=*&order=created_at.desc&limit=1');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data[0]) {
-                        $('loader-version').innerText = 'v' + data[0].version;
-                        $('loader-desc').innerText = data[0].description;
-                        $('loader-download-btn').onclick = () => downloadLoader(data[0].file_path);
-                        if (currentUser) {
-                            show($('loader-download-btn'));
-                            hide($('loader-guest'));
-                        } else {
-                            hide($('loader-download-btn'));
-                            show($('loader-guest'));
-                        }
-                    }
-                }
-            } catch (e) { console.error(e); }
-        }
-
-        async function downloadLoader(filePath) {
-            if (!currentUser) return;
-            try {
-                const res = await sbFetch(`/storage/v1/object/sign/loaders/${filePath}`, {
-                    method: 'POST',
-                    body: JSON.stringify({ expiresIn: 60 })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    window.open(`${SUPABASE_URL}/storage/v1${data.signedURL}`, '_blank');
-                } else {
-                    showToast('Ошибка скачивания', 'error');
-                }
-            } catch (e) { showToast('Ошибка сети', 'error'); }
-        }
-
-        // ==========================================
-        // 6. АДМИНКА
-        // ==========================================
-        function loadAdminPanel() {
-            if (currentUser && currentUser.role === 'admin') {
-                // Уже показана через роутер
-            } else {
-                window.location.hash = '#home';
-            }
-        }
-
-        async function uploadLoader(e) {
-            e.preventDefault();
-            const version = $('loader-ver').value;
-            const desc = $('loader-desc-input').value;
-            const file = $('loader-file').files[0];
-            
-            if (!file) return;
-            const filePath = `loader_${version}_${Date.now()}.exe`;
-            const btn = e.target.querySelector('button');
-            
-            btn.disabled = true;
-            btn.innerHTML = '<div class="spinner"></div>';
-
-            try {
-                const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/loaders/${filePath}`, {
-                    method: 'POST',
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${currentToken}`,
-                        'Content-Type': 'application/octet-stream'
-                    },
-                    body: file
-                });
-                if (!uploadRes.ok) throw new Error('Ошибка загрузки файла');
-
-                await sbFetch('/rest/v1/loaders', {
-                    method: 'POST',
-                    body: JSON.stringify({ version, description: desc, file_path: filePath })
-                });
-
-                showToast('Лоадер загружен!');
-                e.target.reset();
-            } catch (err) {
-                showToast(err.message, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerText = 'Загрузить';
-            }
-        }
-
-        // ==========================================
-        // 7. ФОРУМ
-        // ==========================================
-        async function loadPosts() {
-            const container = $('posts-container');
-            try {
-                const res = await sbFetch('/rest/v1/posts?select=*&order=created_at.desc');
-                if (!res.ok) throw new Error('Ошибка загрузки');
-                
-                const posts = await res.json();
-                if (posts.length === 0) {
-                    container.innerHTML = '<div class="text-muted text-center" style="padding:40px;">Пока нет постов.</div>';
-                    return;
-                }
-
-                const likesRes = await sbFetch('/rest/v1/likes?select=post_id');
-                const allLikes = likesRes.ok ? await likesRes.json() : [];
-                const likeCounts = {};
-                allLikes.forEach(l => likeCounts[l.post_id] = (likeCounts[l.post_id] || 0) + 1);
-
-                container.innerHTML = posts.map(post => {
-                    const count = likeCounts[post.id] || 0;
-                    const isLiked = userLikes.has(post.id);
-                    let deleteBtn = '';
-                    if (currentUser && currentUser.role === 'admin') {
-                        deleteBtn = `<button onclick="deletePost(${post.id})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-weight:700;">Удалить</button>`;
-                    }
-
-                    return `
-                        <div class="glass-panel post-card">
-                            <div class="post-header">
-                                <div class="post-author">
-                                    <div class="avatar">${(post.author_email || 'U')[0]}</div>
-                                    <div>
-                                        <div style="font-weight:700;">${escapeHTML(post.author_email || 'Аноним')}</div>
-                                        <div class="text-muted text-xs">${formatDate(post.created_at)}</div>
-                                    </div>
-                                </div>
-                                ${deleteBtn}
-                            </div>
-                            <div class="post-content">${escapeHTML(post.content)}</div>
-                            <div class="post-footer">
-                                <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})" ${!currentUser ? 'disabled' : ''}>
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                                    <span>${count}</span>
-                                </button>
-                            </div>
+                    <div>
+                        <h2>${Utils.escapeHtml(state.profile?.username || 'User')}</h2>
+                        <p style="color:var(--text-muted)">${Utils.escapeHtml(state.user.email)}</p>
+                        <div class="tag" style="margin-top:0.5rem; display:inline-block;">
+                            ${state.profile?.role === 'admin' ? '👑 ADMIN' : '👤 MEMBER'}
                         </div>
-                    `;
-                }).join('');
-            } catch (e) {
-                container.innerHTML = '<div class="error-banner">Не удалось загрузить форум. Проверьте подключение.</div>';
-            }
+                    </div>
+                </div>
+                <div style="border-top:1px solid var(--glass-border); padding-top:1.5rem;">
+                    <h3 style="margin-bottom:1rem;">Статистика</h3>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="glass" style="padding:1rem; text-align:center;">
+                            <div style="font-size:1.5rem; font-weight:bold;">${state.profile?.posts_count || 0}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);">Постов</div>
+                        </div>
+                        <div class="glass" style="padding:1rem; text-align:center;">
+                            <div style="font-size:1.5rem; font-weight:bold;">${state.profile?.likes_received || 0}</div>
+                            <div style="font-size:0.8rem; color:var(--text-muted);">Лайков</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    },
+
+    admin: (container) => {
+        if (state.profile?.role !== 'admin') {
+            Router.go('home'); return;
         }
+        container.innerHTML = `
+            <div class="fade-in">
+                <h2 style="margin-bottom:1.5rem;">⚙ Панель Администратора</h2>
+                <div class="glass card" style="margin-bottom:2rem;">
+                    <h3 style="margin-bottom:1rem;">📦 Загрузить новый Лоадер</h3>
+                    <div class="input-group">
+                        <label>Версия</label>
+                        <input type="text" id="adm-ver" placeholder="v1.2.0">
+                    </div>
+                    <div class="input-group">
+                        <label>Описание</label>
+                        <textarea id="adm-desc" rows="3" placeholder="Что нового..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Файл Лоадера (.exe)</label>
+                        <div class="file-drop-zone" id="adm-file-zone">
+                            Нажмите или перетащите файл сюда
+                            <input type="file" id="adm-file" accept=".exe,.zip" style="display:none">
+                            <div class="file-info" id="adm-file-info"></div>
+                        </div>
+                    </div>
+                    <button id="btn-upload-loader" class="btn btn-primary" style="width:100%;">
+                        <div class="spinner"></div><span>Загрузить на Сервер</span>
+                    </button>
+                </div>
+            </div>
+        `;
 
-        async function toggleLike(postId) {
-            if (!currentUser) return;
-            const isLiked = userLikes.has(postId);
+        // File Input UX
+        const zone = document.getElementById('adm-file-zone');
+        const input = document.getElementById('adm-file');
+        const info = document.getElementById('adm-file-info');
+        
+        zone.onclick = () => input.click();
+        input.onchange = (e) => {
+            const f = e.target.files[0];
+            if(f) info.textContent = `Выбрано: ${f.name} (${Utils.formatBytes(f.size)})`;
+        };
+
+        document.getElementById('btn-upload-loader').onclick = async (e) => {
+            const btn = e.currentTarget;
+            const ver = document.getElementById('adm-ver').value.trim();
+            const desc = document.getElementById('adm-desc').value.trim();
+            const file = input.files[0];
+
+            if (!ver || !file) { Toast.show('Заполните версию и выберите файл', 'error'); return; }
+
+            btn.classList.add('loading'); btn.disabled = true;
             try {
-                if (isLiked) {
-                    await sbFetch(`/rest/v1/likes?post_id=eq.${postId}&user_id=eq.${currentUser.id}`, { method: 'DELETE' });
-                    userLikes.delete(postId);
-                } else {
-                    await sbFetch('/rest/v1/likes', {
-                        method: 'POST',
-                        body: JSON.stringify({ post_id: postId, user_id: currentUser.id })
-                    });
-                    userLikes.add(postId);
-                }
-                loadPosts();
-            } catch (e) { showToast('Ошибка лайка', 'error'); }
-        }
-
-        async function createPost(e) {
-            e.preventDefault();
-            if (!currentUser) return;
-            const content = $('post-content').value;
-            if (!content.trim()) return;
-
-            const btn = $('post-submit-btn');
-            btn.disabled = true;
-
-            try {
-                await sbFetch('/rest/v1/posts', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        user_id: currentUser.id,
-                        author_email: currentUser.email,
-                        content: content
-                    })
+                const fileName = `loader_${Date.now()}_${file.name}`;
+                await Api.uploadFile('loaders', fileName, file);
+                
+                await Api.post('/rest/v1/loaders', {
+                    version: ver, description: desc, file_path: fileName, created_at: new Date().toISOString()
                 });
-                showToast('Пост создан!');
-                e.target.reset();
-                loadPosts();
-            } catch (err) { showToast('Ошибка создания', 'error'); }
-            finally { btn.disabled = false; }
-        }
+                
+                Toast.show('Лоадер успешно опубликован!', 'success');
+                document.getElementById('adm-ver').value = '';
+                document.getElementById('adm-desc').value = '';
+                input.value = ''; info.textContent = '';
+                Router.go('loader');
+            } catch (err) {
+                Toast.show('Ошибка загрузки: ' + err.message, 'error');
+            } finally {
+                btn.classList.remove('loading'); btn.disabled = false;
+            }
+        };
+    }
+};
 
-        async function deletePost(id) {
-            if (!confirm('Удалить?')) return;
+// --- FORUM ACTIONS ---
+const Forum = {
+    createPostModal: () => {
+        if (!state.user) { Toast.show('Требуется авторизация', 'error'); return; }
+        
+        const modal = document.createElement('div');
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);';
+        modal.innerHTML = `
+            <div class="glass card fade-in" style="width:100%;max-width:500px;padding:2rem;">
+                <h3 style="margin-bottom:1rem;">Новый Пост</h3>
+                <input type="text" id="post-title" placeholder="Заголовок" style="margin-bottom:1rem;">
+                <textarea id="post-content" rows="5" placeholder="Текст поста..." style="margin-bottom:1rem;"></textarea>
+                
+                <div class="file-drop-zone" id="post-img-zone" style="padding:1rem; margin-bottom:1rem;">
+                    📷 Прикрепить скриншот
+                    <input type="file" id="post-img" accept="image/*" style="display:none">
+                    <div class="file-info" id="post-img-info"></div>
+                </div>
+                
+                <div class="file-drop-zone" id="post-cfg-zone" style="padding:1rem; margin-bottom:1rem;">
+                    📄 Прикрепить .cfg
+                    <input type="file" id="post-cfg" accept=".cfg,.txt" style="display:none">
+                    <div class="file-info" id="post-cfg-info"></div>
+                </div>
+
+                <div style="display:flex;gap:1rem;">
+                    <button id="btn-cancel-post" class="btn glass" style="flex:1;">Отмена</button>
+                    <button id="btn-submit-post" class="btn btn-primary" style="flex:1;">
+                        <div class="spinner"></div><span>Опубликовать</span>
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        // Bind inputs
+        const bindFile = (zoneId, inputId, infoId) => {
+            const z = document.getElementById(zoneId);
+            const i = document.getElementById(inputId);
+            const inf = document.getElementById(infoId);
+            z.onclick = () => i.click();
+            i.onchange = (e) => { if(e.target.files[0]) inf.textContent = e.target.files[0].name; };
+        };
+        bindFile('post-img-zone', 'post-img', 'post-img-info');
+        bindFile('post-cfg-zone', 'post-cfg', 'post-cfg-info');
+
+        document.getElementById('btn-cancel-post').onclick = () => modal.remove();
+        modal.onclick = (e) => { if(e.target === modal) modal.remove(); };
+
+        document.getElementById('btn-submit-post').onclick = async (e) => {
+            const btn = e.currentTarget;
+            const title = document.getElementById('post-title').value.trim();
+            const content = document.getElementById('post-content').value.trim();
+            const imgFile = document.getElementById('post-img').files[0];
+            const cfgFile = document.getElementById('post-cfg').files[0];
+
+            if (!title || !content) { Toast.show('Заполните заголовок и текст', 'error'); return; }
+
+            btn.classList.add('loading'); btn.disabled = true;
             try {
-                await sbFetch(`/rest/v1/posts?id=eq.${id}`, { method: 'DELETE' });
-                showToast('Удалено');
-                loadPosts();
-            } catch (e) { showToast('Ошибка удаления', 'error'); }
+                let imgUrl = null, cfgUrl = null;
+                
+                if (imgFile) {
+                    const imgRes = await Api.uploadFile('forum-files', `img_${Date.now()}_${imgFile.name}`, imgFile);
+                    imgUrl = `${SUPABASE_URL}/storage/v1/object/public/forum-files/${imgRes.Key || imgRes.name}`;
+                }
+                if (cfgFile) {
+                    const cfgRes = await Api.uploadFile('forum-files', `cfg_${Date.now()}_${cfgFile.name}`, cfgFile);
+                    cfgUrl = `${SUPABASE_URL}/storage/v1/object/public/forum-files/${cfgRes.Key || cfgRes.name}`;
+                }
+
+                await Api.post('/rest/v1/posts', {
+                    title, content, image_url: imgUrl, cfg_url: cfgUrl, author_id: state.user.id
+                });
+
+                Toast.show('Пост опубликован!', 'success');
+                modal.remove();
+                Router.go('forum');
+            } catch (err) {
+                Toast.show('Ошибка: ' + err.message, 'error');
+            } finally {
+                btn.classList.remove('loading'); btn.disabled = false;
+            }
+        };
+    },
+
+    like: async (postId, btn) => {
+        if (!state.user) { Toast.show('Войдите, чтобы лайкнуть', 'error'); return; }
+        try {
+            // Optimistic update
+            const current = parseInt(btn.innerText.split(' ')[1]);
+            btn.innerHTML = `❤ ${current + 1}`;
+            
+            await Api.post('/rest/v1/likes', { post_id: postId, user_id: state.user.id });
+            Toast.show('Лайк поставлен', 'success');
+        } catch (err) {
+            Toast.show('Не удалось поставить лайк', 'error');
+            Renderer.renderCurrentTab(); // Revert on fail
         }
+    }
+};
 
-        // ==========================================
-        // 8. ИНИЦИАЛИЗАЦИЯ
-        // ==========================================
-        async function init() {
-            await checkHashToken();
-            await checkSession();
-            router();
-        }
+// --- INITIALIZATION ---
+document.addEventListener('DOMContentLoaded', async () => {
+    // Global Lightbox Close
+    document.getElementById('lightbox').onclick = () => {
+        document.getElementById('lightbox').style.display = 'none';
+    };
 
-        init();
+    // Navigation Delegation
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+        btn.onclick = () => Router.go(btn.dataset.tab);
+    });
 
-    </script>
+    // Unlock Button
+    document.getElementById('btn-unlock-login').onclick = Auth.login;
+
+    // Start Engine
+    await Auth.init();
+});
+
+</script>
 </body>
 </html>
