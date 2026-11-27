@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Gaming Hub</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================
+           1. БАЗОВЫЕ ПЕРЕМЕННЫЕ И СТИЛИ
+           ========================================== */
+        :root {
+            --bg-main: #090d16;
+            --bg-panel: rgba(18, 24, 38, 0.7);
+            --bg-panel-hover: rgba(26, 34, 52, 0.9);
+            --text-main: #e2e8f0;
+            --text-muted: #64748b;
+            --accent-emerald: #10b981;
+            --accent-emerald-glow: rgba(16, 185, 129, 0.3);
+            --accent-purple: #8b5cf6;
+            --accent-purple-glow: rgba(139, 92, 246, 0.3);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* ==========================================
+           2. HEADER
+           ========================================== */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 16px 32px;
+            background: rgba(9, 13, 22, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent-emerald), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-emerald);
+            text-shadow: 0 0 10px var(--accent-emerald-glow);
+        }
+
+        /* ==========================================
+           3. MAIN LAYOUT
+           ========================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+            min-height: calc(100vh - 65px);
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .btn-primary {
+            background: var(--accent-emerald);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent-emerald-glow);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #34d399;
+            box-shadow: 0 0 25px var(--accent-emerald-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-purple);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(139, 92, 246, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .input-field {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .input-field:focus {
+            border-color: var(--accent-emerald);
+            box-shadow: 0 0 10px var(--accent-emerald-glow);
+        }
+
+        /* ==========================================
+           4. СТРАНИЦЫ
+           ========================================== */
+        
+        /* Home */
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+        }
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+
+        /* Loader Page */
+        .loader-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px;
+            text-align: center;
+        }
+        .loader-icon {
+            font-size: 4rem;
+            margin-bottom: 24px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .loader-version {
+            font-family: var(--font-mono);
+            color: var(--accent-emerald);
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        /* Forum */
+        .forum-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .post-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-emerald), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: white;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+        }
+        .post-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .post-footer {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+        .like-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        .like-btn.liked { color: #ef4444; }
+
+        /* Profile */
+        .profile-card {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px;
+            text-align: center;
+        }
+        .profile-card .avatar {
+            width: 100px;
+            height: 100px;
+            font-size: 3rem;
+            margin: 0 auto 24px;
+        }
+
+        /* Admin */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
+        .admin-card { padding: 32px; }
+        .admin-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 24px;
+            color: var(--accent-purple);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Ошибки */
+        .error-banner {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 24px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            margin: 40px auto;
+            max-width: 600px;
+        }
+        .error-banner h3 { margin-bottom: 8px; }
+
+        /* Toasts */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+        }
+        .toast {
+            padding: 16px 24px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border-left: 4px solid var(--accent-emerald);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: slideIn 0.3s ease forwards;
+        }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ==========================================
+           5. АДАПТИВНОСТЬ
+           ========================================== */
+        @media (max-width: 768px) {
+            header { padding: 12px 16px; flex-direction: column; gap: 16px; }
+            .nav-links { width: 100%; justify-content: space-between; }
+            .hero h1 { font-size: 2.5rem; }
+            .container { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#home" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-emerald)">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            NEXUS
+        </a>
+        <nav class="nav-links">
+            <a href="#home" class="nav-link" data-page="home">Главная</a>
+            <a href="#forum" class="nav-link" data-page="forum">Форум</a>
+            <a href="#loader" class="nav-link" data-page="loader">Лоадер</a>
+            <a href="#profile" class="nav-link" data-page="profile">Профиль</a>
+            <a href="#admin" class="nav-link" data-page="admin" id="nav-admin" style="display:none; color:var(--accent-purple);">Админка</a>
+        </nav>
+        <div id="header-auth">
+            <!-- Auth buttons here -->
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- PAGE: HOME -->
+        <div id="page-home" class="page">
+            <div class="hero">
+                <h1>NEXUS GAMING</h1>
+                <p>Приватное сообщество. Закрытый лоадер. Эксклюзивные конфиги.</p>
+                <button class="btn btn-primary" onclick="window.location.hash = '#loader'">Скачать лоадер</button>
+            </div>
+        </div>
+
+        <!-- PAGE: FORUM -->
+        <div id="page-forum" class="page">
+            <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 24px;">Форум</h2>
+            
+            <!-- Create Post (only auth) -->
+            <div id="create-post-container" class="glass-panel hidden" style="padding: 24px; margin-bottom: 24px;">
+                <form id="create-post-form" onsubmit="createPost(event)">
+                    <textarea id="post-content" class="input-field" rows="3" placeholder="Поделись конфигом или новостью..." style="margin-bottom: 16px; resize: vertical;"></textarea>
+                    <button type="submit" class="btn btn-primary" id="post-submit-btn">Отправить</button>
+                </form>
+            </div>
+
+            <div id="posts-container" class="forum-grid">
+                <div class="text-muted text-center" style="padding:40px;">Загрузка...</div>
+            </div>
+        </div>
+
+        <!-- PAGE: LOADER -->
+        <div id="page-loader" class="page">
+            <div class="glass-panel loader-wrapper">
+                <div class="loader-icon">🚀</div>
+                <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 8px;">Client Loader</h2>
+                <div class="loader-version" id="loader-version">v0.0.0</div>
+                <p class="text-muted" id="loader-desc" style="margin-bottom: 32px;">Загрузка информации...</p>
+                
+                <div id="loader-guest" class="hidden" style="color: #ef4444; margin-bottom: 16px; font-weight: 600;">
+                    Войдите и подтвердите почту, чтобы скачать.
+                </div>
+                
+                <button id="loader-download-btn" class="btn btn-primary w-full hidden">Скачать</button>
+            </div>
+        </div>
+
+        <!-- PAGE: PROFILE -->
+        <div id="page-profile" class="page">
+            <div class="glass-panel profile-card">
+                <div class="avatar" id="profile-avatar">U</div>
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 8px;" id="profile-email">Гость</h2>
+                <p class="text-muted" id="profile-role">Не авторизован</p>
+                
+                <div id="profile-auth-forms" style="margin-top: 32px;">
+                    <!-- Auth form goes here -->
+                    <form id="auth-form" onsubmit="handleAuth(event)">
+                        <div class="input-group">
+                            <input type="email" id="auth-email" class="input-field" placeholder="Email" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="auth-password" class="input-field" placeholder="Пароль" required>
+                        </div>
+                        <button type="submit" id="auth-submit-btn" class="btn btn-primary w-full">Войти</button>
+                    </form>
+                    <div style="margin-top: 16px;">
+                        <a href="#" onclick="toggleAuthMode(event)" id="auth-switch-link" style="color: var(--accent-emerald); font-weight: 700; text-decoration: none;">Регистрация</a>
+                    </div>
+                </div>
+
+                <button id="logout-btn" class="btn btn-secondary w-full hidden" style="margin-top: 24px;" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <!-- PAGE: ADMIN -->
+        <div id="page-admin" class="page">
+            <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 24px; color: var(--accent-purple);">Админ-панель</h2>
+            
+            <div class="admin-grid">
+                <div class="glass-panel admin-card">
+                    <div class="admin-title">📦 Загрузить лоадер</div>
+                    <form id="admin-loader-form" onsubmit="uploadLoader(event)">
+                        <div class="input-group">
+                            <label>Версия</label>
+                            <input type="text" id="loader-ver" class="input-field" required placeholder="1.0.0">
+                        </div>
+                        <div class="input-group">
+                            <label>Описание</label>
+                            <input type="text" id="loader-desc-input" class="input-field" required placeholder="Новая версия">
+                        </div>
+                        <div class="input-group">
+                            <label>Файл</label>
+                            <input type="file" id="loader-file" class="input-field" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary w-full">Загрузить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // ==========================================
+        // 1. КОНФИГУРАЦИЯ
+        // ==========================================
+        const SUPABASE_URL = 'https://rwevuhqttxxorrplpuaj.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_Ax4ErSB3ZuF7GetV_PeOjA_IVLcy7Je';
+        
+        let currentUser = null;
+        let currentToken = localStorage.getItem('nexus_token') || null;
+        let isLoginMode = true;
+        let userLikes = new Set();
+
+        // ==========================================
+        // 2. УТИЛИТЫ
+        // ==========================================
+        const $ = id => document.getElementById(id);
+        const show = el => el.classList.remove('hidden');
+        const hide = el => el.classList.add('hidden');
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        function formatDate(iso) {
+            return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = $('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Fetch с обработкой ошибок
+        async function sbFetch(endpoint, options = {}) {
+            const headers = {
+                'apikey': SUPABASE_KEY,
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+            if (currentToken) headers['Authorization'] = `Bearer ${currentToken}`;
+            
+            try {
+                const res = await fetch(`${SUPABASE_URL}${endpoint}`, { ...options, headers });
+                if (res.status === 401) { logout(); throw new Error('Session expired'); }
+                return res;
+            } catch (e) {
+                if (e.message === 'Failed to fetch') {
+                    showToast('Ошибка сети: проверьте подключение или CORS', 'error');
+                }
+                throw e;
+            }
+        }
+
+        // ==========================================
+        // 3. РОУТИНГ
+        // ==========================================
+        function router() {
+            const hash = window.location.hash || '#home';
+            const page = hash.replace('#', '');
+            
+            // Скрываем все страницы
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            // Показываем нужную
+            const target = $(`page-${page}`);
+            if (target) target.classList.add('active');
+            
+            const navLink = document.querySelector(`.nav-link[data-page="${page}"]`);
+            if (navLink) navLink.classList.add('active');
+
+            // Загружаем данные при переходе
+            if (page === 'forum') loadPosts();
+            if (page === 'loader') loadLoaderInfo();
+            if (page === 'admin') loadAdminPanel();
+        }
+
+        window.addEventListener('hashchange', router);
+
+        // ==========================================
+        // 4. АВТОРИЗАЦИЯ
+        // ==========================================
+        async function checkHashToken() {
+            if (window.location.hash.includes('access_token=')) {
+                const params = new URLSearchParams(window.location.hash.substring(1));
+                const token = params.get('access_token');
+                if (token) {
+                    currentToken = token;
+                    localStorage.setItem('nexus_token', token);
+                    window.history.replaceState(null, null, '#home');
+                    await checkSession();
+                }
+            }
+        }
+
+        async function checkSession() {
+            if (!currentToken) { updateAuthUI(); return; }
+            try {
+                const res = await sbFetch('/auth/v1/user');
+                if (res.ok) {
+                    currentUser = await res.json();
+                    await fetchUserRole();
+                    await fetchUserLikes();
+                    updateAuthUI();
+                } else {
+                    logout();
+                }
+            } catch (e) { console.error(e); logout(); }
+        }
+
+        async function fetchUserRole() {
+            if (!currentUser) return;
+            const res = await sbFetch(`/rest/v1/profiles?id=eq.${currentUser.id}&select=role`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data[0]) currentUser.role = data[0].role;
+            }
+        }
+
+        async function fetchUserLikes() {
+            if (!currentUser) return;
+            const res = await sbFetch(`/rest/v1/likes?user_id=eq.${currentUser.id}&select=post_id`);
+            if (res.ok) {
+                const data = await res.json();
+                userLikes = new Set(data.map(l => l.post_id));
+            }
+        }
+
+        function toggleAuthMode(e) {
+            if (e) e.preventDefault();
+            isLoginMode = !isLoginMode;
+            $('auth-submit-btn').innerText = isLoginMode ? 'Войти' : 'Зарегистрироваться';
+            $('auth-switch-link').innerText = isLoginMode ? 'Регистрация' : 'Войти';
+        }
+
+        async function handleAuth(e) {
+            e.preventDefault();
+            const email = $('auth-email').value;
+            const password = $('auth-password').value;
+            const btn = $('auth-submit-btn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const endpoint = isLoginMode ? '/auth/v1/token?grant_type=password' : '/auth/v1/signup';
+                const res = await fetch(`${SUPABASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error_description || data.msg || 'Ошибка');
+
+                if (isLoginMode) {
+                    currentToken = data.access_token;
+                    localStorage.setItem('nexus_token', currentToken);
+                    await checkSession();
+                    showToast('Успешный вход!');
+                } else {
+                    showToast('Проверьте почту!', 'info');
+                    toggleAuthMode();
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = isLoginMode ? 'Войти' : 'Зарегистрироваться';
+            }
+        }
+
+        function logout() {
+            currentToken = null;
+            currentUser = null;
+            userLikes.clear();
+            localStorage.removeItem('nexus_token');
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            if (currentUser) {
+                $('profile-email').innerText = currentUser.email;
+                $('profile-avatar').innerText = currentUser.email[0].toUpperCase();
+                $('profile-role').innerText = currentUser.role === 'admin' ? 'Администратор' : 'Пользователь';
+                hide($('profile-auth-forms'));
+                show($('logout-btn'));
+                show($('create-post-container'));
+                
+                if (currentUser.role === 'admin') {
+                    $('nav-admin').style.display = 'block';
+                } else {
+                    $('nav-admin').style.display = 'none';
+                }
+
+                $('header-auth').innerHTML = `
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span style="font-weight:700; font-size:0.9rem;">${escapeHTML(currentUser.email)}</span>
+                        <div class="avatar" style="width:32px;height:32px;font-size:0.9rem;">${currentUser.email[0].toUpperCase()}</div>
+                    </div>
+                `;
+            } else {
+                $('profile-email').innerText = 'Гость';
+                $('profile-avatar').innerText = 'U';
+                $('profile-role').innerText = 'Не авторизован';
+                show($('profile-auth-forms'));
+                hide($('logout-btn'));
+                hide($('create-post-container'));
+                $('nav-admin').style.display = 'none';
+                $('header-auth').innerHTML = `<a href="#profile" class="btn btn-secondary" style="padding:8px 16px;font-size:0.8rem;">Войти</a>`;
+            }
+        }
+
+        // ==========================================
+        // 5. ЛОАДЕР
+        // ==========================================
+        async function loadLoaderInfo() {
+            try {
+                const res = await sbFetch('/rest/v1/loaders?select=*&order=created_at.desc&limit=1');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data[0]) {
+                        $('loader-version').innerText = 'v' + data[0].version;
+                        $('loader-desc').innerText = data[0].description;
+                        $('loader-download-btn').onclick = () => downloadLoader(data[0].file_path);
+                        if (currentUser) {
+                            show($('loader-download-btn'));
+                            hide($('loader-guest'));
+                        } else {
+                            hide($('loader-download-btn'));
+                            show($('loader-guest'));
+                        }
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function downloadLoader(filePath) {
+            if (!currentUser) return;
+            try {
+                const res = await sbFetch(`/storage/v1/object/sign/loaders/${filePath}`, {
+                    method: 'POST',
+                    body: JSON.stringify({ expiresIn: 60 })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    window.open(`${SUPABASE_URL}/storage/v1${data.signedURL}`, '_blank');
+                } else {
+                    showToast('Ошибка скачивания', 'error');
+                }
+            } catch (e) { showToast('Ошибка сети', 'error'); }
+        }
+
+        // ==========================================
+        // 6. АДМИНКА
+        // ==========================================
+        function loadAdminPanel() {
+            if (currentUser && currentUser.role === 'admin') {
+                // Уже показана через роутер
+            } else {
+                window.location.hash = '#home';
+            }
+        }
+
+        async function uploadLoader(e) {
+            e.preventDefault();
+            const version = $('loader-ver').value;
+            const desc = $('loader-desc-input').value;
+            const file = $('loader-file').files[0];
+            
+            if (!file) return;
+            const filePath = `loader_${version}_${Date.now()}.exe`;
+            const btn = e.target.querySelector('button');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const uploadRes = await fetch(`${SUPABASE_URL}/storage/v1/object/loaders/${filePath}`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${currentToken}`,
+                        'Content-Type': 'application/octet-stream'
+                    },
+                    body: file
+                });
+                if (!uploadRes.ok) throw new Error('Ошибка загрузки файла');
+
+                await sbFetch('/rest/v1/loaders', {
+                    method: 'POST',
+                    body: JSON.stringify({ version, description: desc, file_path: filePath })
+                });
+
+                showToast('Лоадер загружен!');
+                e.target.reset();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Загрузить';
+            }
+        }
+
+        // ==========================================
+        // 7. ФОРУМ
+        // ==========================================
+        async function loadPosts() {
+            const container = $('posts-container');
+            try {
+                const res = await sbFetch('/rest/v1/posts?select=*&order=created_at.desc');
+                if (!res.ok) throw new Error('Ошибка загрузки');
+                
+                const posts = await res.json();
+                if (posts.length === 0) {
+                    container.innerHTML = '<div class="text-muted text-center" style="padding:40px;">Пока нет постов.</div>';
+                    return;
+                }
+
+                const likesRes = await sbFetch('/rest/v1/likes?select=post_id');
+                const allLikes = likesRes.ok ? await likesRes.json() : [];
+                const likeCounts = {};
+                allLikes.forEach(l => likeCounts[l.post_id] = (likeCounts[l.post_id] || 0) + 1);
+
+                container.innerHTML = posts.map(post => {
+                    const count = likeCounts[post.id] || 0;
+                    const isLiked = userLikes.has(post.id);
+                    let deleteBtn = '';
+                    if (currentUser && currentUser.role === 'admin') {
+                        deleteBtn = `<button onclick="deletePost(${post.id})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-weight:700;">Удалить</button>`;
+                    }
+
+                    return `
+                        <div class="glass-panel post-card">
+                            <div class="post-header">
+                                <div class="post-author">
+                                    <div class="avatar">${(post.author_email || 'U')[0]}</div>
+                                    <div>
+                                        <div style="font-weight:700;">${escapeHTML(post.author_email || 'Аноним')}</div>
+                                        <div class="text-muted text-xs">${formatDate(post.created_at)}</div>
+                                    </div>
+                                </div>
+                                ${deleteBtn}
+                            </div>
+                            <div class="post-content">${escapeHTML(post.content)}</div>
+                            <div class="post-footer">
+                                <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})" ${!currentUser ? 'disabled' : ''}>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    <span>${count}</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="error-banner">Не удалось загрузить форум. Проверьте подключение.</div>';
+            }
+        }
+
+        async function toggleLike(postId) {
+            if (!currentUser) return;
+            const isLiked = userLikes.has(postId);
+            try {
+                if (isLiked) {
+                    await sbFetch(`/rest/v1/likes?post_id=eq.${postId}&user_id=eq.${currentUser.id}`, { method: 'DELETE' });
+                    userLikes.delete(postId);
+                } else {
+                    await sbFetch('/rest/v1/likes', {
+                        method: 'POST',
+                        body: JSON.stringify({ post_id: postId, user_id: currentUser.id })
+                    });
+                    userLikes.add(postId);
+                }
+                loadPosts();
+            } catch (e) { showToast('Ошибка лайка', 'error'); }
+        }
+
+        async function createPost(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const content = $('post-content').value;
+            if (!content.trim()) return;
+
+            const btn = $('post-submit-btn');
+            btn.disabled = true;
+
+            try {
+                await sbFetch('/rest/v1/posts', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        author_email: currentUser.email,
+                        content: content
+                    })
+                });
+                showToast('Пост создан!');
+                e.target.reset();
+                loadPosts();
+            } catch (err) { showToast('Ошибка создания', 'error'); }
+            finally { btn.disabled = false; }
+        }
+
+        async function deletePost(id) {
+            if (!confirm('Удалить?')) return;
+            try {
+                await sbFetch(`/rest/v1/posts?id=eq.${id}`, { method: 'DELETE' });
+                showToast('Удалено');
+                loadPosts();
+            } catch (e) { showToast('Ошибка удаления', 'error'); }
+        }
+
+        // ==========================================
+        // 8. ИНИЦИАЛИЗАЦИЯ
+        // ==========================================
+        async function init() {
+            await checkHashToken();
+            await checkSession();
+            router();
+        }
+
+        init();
+
+    </script>
+</body>
+</html>
